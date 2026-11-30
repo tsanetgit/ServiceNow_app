@@ -22,7 +22,11 @@ Form({
                 },
                 {
                     layout: 'one-column',
-                    elements: [{ field: 'message', type: 'table_field' }],
+                    elements: [
+                        { field: 'message', type: 'table_field' },
+                        { field: 'request_body', type: 'table_field' },
+                        { field: 'response_body', type: 'table_field' },
+                    ],
                 },
             ],
         },

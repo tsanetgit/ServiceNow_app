@@ -11,7 +11,14 @@ TSANetLog.prototype = {
 
     initialize: function() {},
 
-    /** entry: { operation, result ('SUCCESS' or 'FAILED'), status, message, durationMs, token or caseSysId }. */
+    // The Request and Response fields' length; a longer body is cut, and says so.
+    MAX_BODY: 32000,
+
+    /**
+     * entry: { operation, result ('SUCCESS' or 'FAILED'), status, message, durationMs, token or caseSysId,
+     * request, response }. request and response are a call's bodies, already without secrets (TSANetClient);
+     * only admins can read them.
+     */
     write: function(entry) {
         try {
             var gr = new GlideRecord(this.TABLE);
@@ -27,10 +34,19 @@ TSANetLog.prototype = {
                 gr.setValue('message', String(entry.message).replace(/^TSANet: /, '').substring(0, 4000));
             if (entry.durationMs != null)
                 gr.setValue('duration_ms', entry.durationMs);
+            if (entry.request)
+                gr.setValue('request_body', this._cut(entry.request));
+            if (entry.response)
+                gr.setValue('response_body', this._cut(entry.response));
             gr.insert();
         } catch (e) {
             gs.warn('[TSANet] Could not write the transaction log: ' + e.message);
         }
+    },
+
+    _cut: function(text) {
+        text = String(text);
+        return text.length > this.MAX_BODY ? text.substring(0, this.MAX_BODY - 10) + ' ... (cut)' : text;
     },
 
     /** The TSANet Case stored for a request token, if there is one. */

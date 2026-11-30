@@ -25,6 +25,9 @@ export const x_2256809_connect_log = Table({
         http_status: IntegerColumn({ label: 'HTTP status' }),
         message: StringColumn({ label: 'Message', maxLength: 4000 }),
         duration_ms: IntegerColumn({ label: 'Duration (ms)' }),
+        // What was sent to TSANet and what it answered, without secrets (TSANetClient). Admins only (acls).
+        request_body: StringColumn({ label: 'Request', maxLength: 32000 }),
+        response_body: StringColumn({ label: 'Response', maxLength: 32000 }),
     },
 })
 
