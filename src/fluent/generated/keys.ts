@@ -28,6 +28,11 @@ declare global {
                     acl_log_create: {
                         table: 'sys_security_acl'
                         id: 'cd7fe781cd8943778853bdd1ebf4aa9f'
+                        deleted: true
+                    }
+                    acl_log_create_none: {
+                        table: 'sys_security_acl'
+                        id: 'd2269eec830f4165aa5336a1ef91c30c'
                     }
                     acl_log_delete: {
                         table: 'sys_security_acl'
@@ -37,9 +42,22 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'af510f0bf1e74342ab9603868a3cd860'
                     }
+                    acl_log_read_request_body: {
+                        table: 'sys_security_acl'
+                        id: 'f5902ad75b7c4a32ae86ae1fe4aee288'
+                    }
+                    acl_log_read_response_body: {
+                        table: 'sys_security_acl'
+                        id: 'f700b5bb723b4171812bcb264feffae3'
+                    }
                     acl_log_write: {
                         table: 'sys_security_acl'
                         id: 'a0f6cb2a0d18488baa7a3ef36f91eb27'
+                        deleted: true
+                    }
+                    acl_log_write_none: {
+                        table: 'sys_security_acl'
+                        id: 'bba5bcd2ce364c9394043a1195c37896'
                     }
                     acl_note_create: {
                         table: 'sys_security_acl'
@@ -2443,6 +2461,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '3f85a51467a24418979b19d8c8a147be'
+                        key: {
+                            name: 'x_2256809_connect_log'
+                            element: 'response_body'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '3fb7a2d52f1345a7834f3ba28df9568f'
                         key: {
@@ -4193,6 +4220,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '8b2077393dee4f33b1f997f80cd5391d'
+                        key: {
+                            name: 'x_2256809_connect_log'
+                            element: 'request_body'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '8b8ec8cf5c6f4bd9ba7e8b5f94d65303'
                         deleted: true
@@ -4436,6 +4472,7 @@ declare global {
                     {
                         table: 'sys_security_acl_role'
                         id: '9432ccd61321416f95b481196333c982'
+                        deleted: true
                         key: {
                             sys_security_acl: 'cd7fe781cd8943778853bdd1ebf4aa9f'
                             sys_user_role: {
@@ -5171,6 +5208,14 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: 'adc19fc18afa45bdbbcb05d157e97df9'
+                        key: {
+                            name: 'x_2256809_connect_log'
+                            element: 'request_body'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: 'ae3a7d854c2244fabf898e79663f6260'
                         key: {
                             name: 'x_2256809_connect_case'
@@ -5539,6 +5584,7 @@ declare global {
                     {
                         table: 'sys_security_acl_role'
                         id: 'bacaaa2b4b4644b19eeb46dc24f88a8d'
+                        deleted: true
                         key: {
                             sys_security_acl: 'a0f6cb2a0d18488baa7a3ef36f91eb27'
                             sys_user_role: {
@@ -6027,6 +6073,28 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_response'
                             element: 'next_steps'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'c6b810a3e08b42b185f7c34ca5de600d'
+                        key: {
+                            sys_ui_section: {
+                                id: '64c96557cbc74399831a8814f8ffd00d'
+                                key: {
+                                    name: 'x_2256809_connect_log'
+                                    caption: 'Transaction'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'response_body'
+                            position: '11'
                         }
                     },
                     {
@@ -6733,6 +6801,41 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'e1f5d8e7bd2e4d5dbe4a6ffde0a8abff'
+                        key: {
+                            sys_security_acl: 'f5902ad75b7c4a32ae86ae1fe4aee288'
+                            sys_user_role: {
+                                id: '1245d50a3da44472a24ee30c22886d53'
+                                key: {
+                                    name: 'x_2256809_connect.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'e240652e66674deebf7562e4ccb184e9'
+                        key: {
+                            sys_ui_section: {
+                                id: '64c96557cbc74399831a8814f8ffd00d'
+                                key: {
+                                    name: 'x_2256809_connect_log'
+                                    caption: 'Transaction'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'request_body'
+                            position: '10'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'e411622564f040439c6d57d6e05227cc'
                         key: {
@@ -6841,6 +6944,19 @@ declare global {
                             value: 'REJECTION'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'e9c22e0a7cb24cf0a5397c2026b57cc0'
+                        key: {
+                            sys_security_acl: 'f700b5bb723b4171812bcb264feffae3'
+                            sys_user_role: {
+                                id: '1245d50a3da44472a24ee30c22886d53'
+                                key: {
+                                    name: 'x_2256809_connect.admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -7578,6 +7694,14 @@ declare global {
                         key: {
                             application_file: '282183f7e10445b68e44febe09613392'
                             source_artifact: '4279f3107f8b43c4b3c513be8a32d4a5'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'fd77299f214749409b1f7b41c742f253'
+                        key: {
+                            name: 'x_2256809_connect_log'
+                            element: 'response_body'
                         }
                     },
                     {

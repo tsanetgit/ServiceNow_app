@@ -131,24 +131,54 @@ TSANetClient.prototype = {
         try {
             var result = this._call(method, path, query, body, anonymous);
             if (method != 'GET')
-                this._record(method, path, 'SUCCESS', result.status, '', started, result.body);
+                this._record(method, path, 'SUCCESS', result.status, '', started, result.body, body, result.text);
             return result;
         } catch (e) {
-            this._record(method, path, 'FAILED', e.status || 0, e.message, started, null);
+            this._record(method, path, 'FAILED', e.status || 0, e.message, started, null, body, e.body);
             throw e;
         }
     },
 
-    /** One row in the transaction log, linked to the TSANet Case by the request token in the path or the answer. */
-    _record: function(method, path, result, status, message, started, answer) {
+    /**
+     * One row in the transaction log, linked to the TSANet Case by the request token in the path or the answer.
+     * sent is the request body as sent, received TSANet's answer as text; both are kept without secrets.
+     */
+    _record: function(method, path, result, status, message, started, answer, sent, received) {
         // Logging is incidental: nothing here may replace the call's own result or error.
         try {
             var match = /\/collaboration-requests\/([^\/?]+)/.exec(path);
             var token = match && match[1] != 'list' ? decodeURIComponent(match[1]) : (answer && answer.token);
             new TSANetLog().write({ operation: method + ' ' + path, result: result, status: status, message: message,
-                durationMs: new Date().getTime() - started, token: token });
+                durationMs: new Date().getTime() - started, token: token,
+                request: sent ? JSON.stringify(this._redact(sent)) : '', response: this._redactText(path, received) });
         } catch (e) {
             gs.warn('[TSANet] Could not log ' + method + ' ' + path + ': ' + e.message);
+        }
+    },
+
+    // Keys whose values are credentials, never kept in the log. The collaboration request's own token isn't one.
+    SECRET_KEYS: /secret|password|^access_token$|^refresh_token$|^authorization$/i,
+
+    /** A copy of a parsed body with credential values replaced by "***". */
+    _redact: function(value) {
+        if (Array.isArray(value))
+            return value.map(this._redact, this);
+        if (!value || typeof value != 'object')
+            return value;
+        var copy = {};
+        for (var key in value)
+            copy[key] = this.SECRET_KEYS.test(key) ? '***' : this._redact(value[key]);
+        return copy;
+    },
+
+    /** TSANet's answer text without secrets: JSON is redacted; text from a webhook call that can't be read safely is dropped. */
+    _redactText: function(path, text) {
+        if (!text)
+            return '';
+        try {
+            return JSON.stringify(this._redact(JSON.parse(text)));
+        } catch (e) {
+            return /^\/v[12]\/webhooks/.test(path) ? '' : String(text);
         }
     },
 
