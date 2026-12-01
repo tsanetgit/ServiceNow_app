@@ -126,7 +126,11 @@ TSANetCreateCase.prototype = {
         }
         if (!created || !created.token)
             throw this.client._error('TSANet accepted the request but returned no token', 0);
-        return this._store(hostCase.getUniqueValue(), created);
+        var stored = this._store(hostCase.getUniqueValue(), created);
+        // Accept, reject and the partner's answers reach the case as copied responses; creating doesn't.
+        new TSANetCaseStore().noteOnHost(stored.sysId, 'TSANet request ' + stored.number + ' created to ' +
+            (created.receiveCompanyName || 'the partner') + ' by ' + engineer.name + '\n\n' + summary);
+        return stored;
     },
 
     /**

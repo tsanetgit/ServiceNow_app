@@ -294,15 +294,7 @@ TSANetCaseStore.prototype = {
             var mine = new GlideRecord(gr.getTableName());
             if (!mine.get(gr.getUniqueValue()) || mine.getValue('copy_claim') != marker)
                 return;
-            // The partner's text goes in as plain text: [code] tags, which some instances render as HTML
-            // in journals, are removed, again and again until none is left ("[co[code]de]" is one too).
-            var text = this._workNote(gr, tsanetCase.getValue('number')), was;
-            do {
-                was = text;
-                text = text.replace(/\[\/?code\]/gi, '');
-            } while (text != was);
-            host.work_notes = text;
-            if (!host.update()) {
+            if (!this._writeWorkNote(host, this._workNote(gr, tsanetCase.getValue('number')))) {
                 // Not copied after all: release the claim so a later store can try again.
                 mine.setValue('copied_to_case', false);
                 mine.setValue('copy_claim', '');
@@ -312,6 +304,41 @@ TSANetCaseStore.prototype = {
         } catch (e) {
             gs.warn('[TSANet] Could not copy ' + gr.getTableName() + ' ' + gr.getUniqueValue() + ' to the case: ' + e.message);
         }
+    },
+
+    /**
+     * Writes a line about one of our own actions (TSANetCreateCase) to the work notes of the record the
+     * TSANet Case is linked to, if notes go to work notes (x_2256809_connect.notes.to_work_notes).
+     * Incidental: a failure is logged and never fails the action.
+     */
+    noteOnHost: function(tsanetCaseSysId, text) {
+        try {
+            if (gs.getProperty('x_2256809_connect.notes.to_work_notes', 'true') != 'true')
+                return;
+            var tsanetCase = new GlideRecord(this.TABLE);
+            if (!tsanetCase.get(tsanetCaseSysId) || !tsanetCase.getValue('host_record'))
+                return;
+            var host = new TSANetHostRecords().linked(tsanetCase.getValue('host_record'), false);
+            if (host && !this._writeWorkNote(host, text))
+                throw new Error('the case could not be updated');
+        } catch (e) {
+            gs.warn('[TSANet] Could not write to the work notes of TSANet Case ' + tsanetCaseSysId + ': ' + e.message);
+        }
+    },
+
+    /**
+     * Adds text to the record's work notes as plain text: [code] tags, which some instances render as HTML
+     * in journals, are removed, again and again until none is left ("[co[code]de]" is one too).
+     */
+    _writeWorkNote: function(host, text) {
+        var was;
+        text = String(text || '');
+        do {
+            was = text;
+            text = text.replace(/\[\/?code\]/gi, '');
+        } while (text != was);
+        host.work_notes = text;
+        return !!host.update();
     },
 
     /** The work note's text: who and what in one line, then the text. */

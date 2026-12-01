@@ -31,10 +31,12 @@ TSANetCaseUpdates.prototype = {
         }
     },
 
-    /** Marks the TSANet Case Sending and queues its update. */
+    /**
+     * Marks the TSANet Case Sending and queues its update. A failure's error and time stay until an
+     * update succeeds, so the banner (TSANet - update failed banner) doesn't vanish while retrying.
+     */
     queue: function(gr) {
         gr.setValue('update_state', 'SENDING');
-        gr.setValue('update_error', '');
         gr.update();
         gs.eventQueue(this.EVENT, gr, gr.getUniqueValue(), '');
     },
@@ -87,6 +89,7 @@ TSANetCaseUpdates.prototype = {
             }
             gr.setValue('update_state', state);
             gr.setValue('update_error', error.substring(0, 4000));
+            gr.setValue('update_failed_at', state == 'FAILED' ? new GlideDateTime().getValue() : '');
             gr.update();
         }
     },

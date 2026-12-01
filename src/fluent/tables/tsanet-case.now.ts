@@ -108,5 +108,7 @@ export const x_2256809_connect_case = Table({
             },
         }),
         update_error: StringColumn({ label: 'Update error', maxLength: 4000, readOnly: true }),
+        // When the last update failed; cleared when one succeeds. Shown in the banner (business rules).
+        update_failed_at: DateTimeColumn({ label: 'Update failed at', readOnly: true }),
     },
 })

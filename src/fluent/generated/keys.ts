@@ -195,6 +195,10 @@ declare global {
                         table: 'sys_script'
                         id: 'c53c0a29dd0b472daa0af3163a899b41'
                     }
+                    br_tsanet_case_update_failed_banner: {
+                        table: 'sys_script'
+                        id: '3fc9e13a70df48c8ac1ad926263a2009'
+                    }
                     case_related_list_notes: {
                         table: 'sys_ui_related_list_entry'
                         id: 'ec1d7008b46943769ac238f5d0dc38ca'
@@ -1623,6 +1627,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '205b4447254742c08396dfb84ab9e14e'
+                        key: {
+                            sys_ui_section: {
+                                id: '9494da57f2854f66b3504d2ee5cef2dc'
+                                key: {
+                                    name: 'x_2256809_connect_case'
+                                    caption: 'Request'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'description'
+                            position: '17'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '20fed5733a164b7ea1d160f271f1fcaf'
                         key: {
@@ -2707,6 +2733,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '4bb313af668f494496d255bbaf0ad57e'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '9494da57f2854f66b3504d2ee5cef2dc'
@@ -2731,6 +2758,14 @@ declare global {
                         id: '4c79b08203a94b1b99908fb2fb4447f9'
                         key: {
                             name: 'x_2256809_connect_webhook_delivery'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '4d0e27fb194447dfad076545a53c02ba'
+                        key: {
+                            name: 'x_2256809_connect_case'
+                            element: 'update_failed_at'
                         }
                     },
                     {
@@ -2819,6 +2854,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '4edff0a4c0574bae95413239322aef05'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '9494da57f2854f66b3504d2ee5cef2dc'
@@ -3782,6 +3818,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: '791d43ff744d422ea16a40f1e4d0c03a'
+                        key: {
+                            sys_ui_section: {
+                                id: '9494da57f2854f66b3504d2ee5cef2dc'
+                                key: {
+                                    name: 'x_2256809_connect_case'
+                                    caption: 'Request'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '15'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: '798e12864308486e8e63a3fa329d7e77'
                         key: {
                             sys_ui_section: {
@@ -4328,6 +4386,28 @@ declare global {
                             }
                             element: '.split'
                             position: '5'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '8d9c9784a8424d00b36aafa91d227436'
+                        key: {
+                            sys_ui_section: {
+                                id: '9494da57f2854f66b3504d2ee5cef2dc'
+                                key: {
+                                    name: 'x_2256809_connect_case'
+                                    caption: 'Request'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'update_failed_at'
+                            position: '14'
                         }
                     },
                     {
@@ -5348,6 +5428,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'b2a8408991344a888086bf84b57d9fa0'
+                        key: {
+                            sys_ui_section: {
+                                id: '9494da57f2854f66b3504d2ee5cef2dc'
+                                key: {
+                                    name: 'x_2256809_connect_case'
+                                    caption: 'Request'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'priority_note'
+                            position: '18'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'b322dd85141d4a2e9bf09454b724812a'
                         key: {
                             sys_ui_section: {
@@ -5473,6 +5575,28 @@ declare global {
                         key: {
                             logical_table_name: 'x_2256809_connect_case'
                             col_name_string: 'token'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'b6dfbd421e0d479c846843093893c83b'
+                        key: {
+                            sys_ui_section: {
+                                id: '9494da57f2854f66b3504d2ee5cef2dc'
+                                key: {
+                                    name: 'x_2256809_connect_case'
+                                    caption: 'Request'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'summary'
+                            position: '16'
                         }
                     },
                     {
@@ -6628,6 +6752,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'd9dbbac2679542cba4220daa3cda1c57'
+                        key: {
+                            name: 'x_2256809_connect_case'
+                            element: 'update_failed_at'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: 'db684896ea124d19808e8133660a9b64'
                         key: {
@@ -7022,6 +7155,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'ec33508a7db94eaf8c76b16d733af0fa'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '9494da57f2854f66b3504d2ee5cef2dc'
@@ -7669,6 +7803,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'fb687a27b0a54459b303c0f2fb27db0a'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '9494da57f2854f66b3504d2ee5cef2dc'
