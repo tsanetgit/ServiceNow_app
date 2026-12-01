@@ -519,3 +519,162 @@ Record({
         active: true,
     },
 })
+
+// Request information and Send information (#59): one text, sent through TSANetInformation (GlideAjax).
+// If the input or TSANet's call was refused (the server's retry flag), the message shows on the form and
+// the dialog opens again with the text kept. If TSANet has it or may have it (stored later, or no answer),
+// only the message shows, so the step isn't sent twice. Shared by both actions, placed inside onClick.
+const ASK = `function ask(title, label, method, done, text, error) {
+        if (error) {
+            g_form.clearMessages();
+            g_form.addErrorMessage(error);
+        }
+        g_modal.showFields({
+            title: title,
+            fields: [{ type: 'textarea', name: 'text', label: label, mandatory: true, value: text || '' }],
+            size: 'md'
+        }).then(function(result) {
+            var fields = (result && result.updatedFields) || [], typed = '';
+            for (var i = 0; i < fields.length; i++)
+                if (fields[i].name == 'text')
+                    typed = fields[i].value;
+            try {
+                var ga = new GlideAjax('x_2256809_connect.TSANetInformation');
+                ga.addParam('sysparm_name', method);
+                ga.addParam('sysparm_case_id', g_form.getUniqueValue());
+                ga.addParam('sysparm_text', typed);
+                ga.getXMLAnswer(function(answer) {
+                    var r = { error: 'No answer from the server. Reload the form to check whether it reached TSANet.' };
+                    if (answer) {
+                        try {
+                            r = JSON.parse(answer);
+                        } catch (e) {
+                            r = { error: 'Unexpected answer from the server: ' + answer };
+                        }
+                    }
+                    if (r.error && r.retry) {
+                        ask(title, label, method, done, typed, r.error);
+                    } else if (r.error) {
+                        g_form.clearMessages();
+                        g_form.addErrorMessage(r.error);
+                    } else {
+                        g_form.reload();
+                        g_form.addInfoMessage(done);
+                    }
+                });
+            } catch (e) {
+                ask(title, label, method, done, typed, 'Could not send: ' + e.message);
+            }
+        });
+    }`
+
+const requestInfoAction = UiAction({
+    $id: Now.ID['action_tsanet_request_information'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_request_information',
+    name: 'Request information',
+    hint: 'Ask the partner for more information before accepting',
+    roles: [userRole],
+    condition: "current.direction == 'INBOUND' && current.status == 'OPEN' && !current.token.nil()",
+    showInsert: false,
+    showUpdate: true,
+    order: 140,
+    client: { isClient: true },
+    workspace: {
+        isConfigurableWorkspace: true,
+        showFormButtonV2: true,
+        clientScriptV2: `function onClick(g_form) {
+    ${ASK}
+    ask('Request information', 'What information do you need?', 'ajaxRequestInformation',
+        'Sent. TSANet has your request for information.', '', '');
+}`,
+    },
+})
+
+const sendInfoAction = UiAction({
+    $id: Now.ID['action_tsanet_send_information'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_send_information',
+    name: 'Send information',
+    hint: 'Send the partner the information they asked for',
+    roles: [userRole],
+    condition: "current.direction == 'OUTBOUND' && current.status == 'INFORMATION' && !current.token.nil()",
+    showInsert: false,
+    showUpdate: true,
+    order: 150,
+    client: { isClient: true },
+    workspace: {
+        isConfigurableWorkspace: true,
+        showFormButtonV2: true,
+        clientScriptV2: `function onClick(g_form) {
+    ${ASK}
+    ask('Send information', 'Information for the partner', 'ajaxSendInformation',
+        'Sent. TSANet has your information.', '', '');
+}`,
+    },
+})
+
+// Each action: a form action and a layout item, linked into the CSM and the SOW layouts.
+const requestInfoItem = Record({
+    $id: Now.ID['form_action_item_tsanet_request_information'],
+    table: 'sys_ux_form_action_layout_item',
+    data: {
+        name: 'Request information',
+        label: 'Request information',
+        table: 'x_2256809_connect_case',
+        item_type: 'action',
+        action: Record({
+            $id: Now.ID['form_action_tsanet_request_information'],
+            table: 'sys_ux_form_action',
+            data: { name: 'Request information', table: 'x_2256809_connect_case', action_type: 'ui_action', ui_action: requestInfoAction, active: true },
+        }),
+        overflow: false,
+        color: 'secondary',
+        order: 140,
+        active: true,
+    },
+})
+
+const sendInfoItem = Record({
+    $id: Now.ID['form_action_item_tsanet_send_information'],
+    table: 'sys_ux_form_action_layout_item',
+    data: {
+        name: 'Send information',
+        label: 'Send information',
+        table: 'x_2256809_connect_case',
+        item_type: 'action',
+        action: Record({
+            $id: Now.ID['form_action_tsanet_send_information'],
+            table: 'sys_ux_form_action',
+            data: { name: 'Send information', table: 'x_2256809_connect_case', action_type: 'ui_action', ui_action: sendInfoAction, active: true },
+        }),
+        overflow: false,
+        color: 'primary',
+        order: 150,
+        active: true,
+    },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_request_information'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: caseActionLayout, ux_form_action_layout_item: requestInfoItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 140, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_request_information_sow'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: requestInfoItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 140, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_send_information'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: caseActionLayout, ux_form_action_layout_item: sendInfoItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'primary', order: 150, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_send_information_sow'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: sendInfoItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'primary', order: 150, active: true },
+})
