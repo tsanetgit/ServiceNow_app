@@ -24,6 +24,7 @@ Form({
                         { field: 'tsanet_updated', type: 'table_field' },
                         { field: 'update_state', type: 'table_field' },
                         { field: 'update_error', type: 'table_field' },
+                        { field: 'update_failed_at', type: 'table_field' },
                     ],
                 },
                 {
