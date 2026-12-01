@@ -521,11 +521,14 @@ Record({
 })
 
 // Request information and Send information (#59): one text, sent through TSANetInformation (GlideAjax).
-// If the server or TSANet refuses, the message shows on the form and the dialog opens again with the
-// text kept, so nothing typed is lost. Shared by both actions, placed inside onClick.
+// If the input or TSANet's call was refused (the server's retry flag), the message shows on the form and
+// the dialog opens again with the text kept. If TSANet has it or may have it (stored later, or no answer),
+// only the message shows, so the step isn't sent twice. Shared by both actions, placed inside onClick.
 const ASK = `function ask(title, label, method, done, text, error) {
-        if (error)
+        if (error) {
+            g_form.clearMessages();
             g_form.addErrorMessage(error);
+        }
         g_modal.showFields({
             title: title,
             fields: [{ type: 'textarea', name: 'text', label: label, mandatory: true, value: text || '' }],
@@ -549,8 +552,11 @@ const ASK = `function ask(title, label, method, done, text, error) {
                             r = { error: 'Unexpected answer from the server: ' + answer };
                         }
                     }
-                    if (r.error) {
+                    if (r.error && r.retry) {
                         ask(title, label, method, done, typed, r.error);
+                    } else if (r.error) {
+                        g_form.clearMessages();
+                        g_form.addErrorMessage(r.error);
                     } else {
                         g_form.reload();
                         g_form.addInfoMessage(done);

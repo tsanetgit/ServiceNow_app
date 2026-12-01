@@ -91,7 +91,10 @@ TSANetInformation.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         try {
             return JSON.stringify(fn());
         } catch (e) {
-            return JSON.stringify({ error: String(e.message || e).replace(/^TSANet: /, '') });
+            // retry: nothing reached TSANet (our check refused the input, or TSANet refused the call), so
+            // sending again is safe. Otherwise TSANet has it or may have it, and a resend could duplicate it.
+            var refused = e.inputError || (e.status >= 400 && e.status < 500 && e.status != 401 && e.status != 403);
+            return JSON.stringify({ error: String(e.message || e).replace(/^TSANet: /, ''), retry: !!refused });
         }
     },
 
