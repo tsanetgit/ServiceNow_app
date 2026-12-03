@@ -15,7 +15,15 @@ const tsanetRequest = UiAction({
     showInsert: false,
     showUpdate: true,
     order: 1100,
-    client: { isClient: true },
+    // The classic UI: the form's right-click menu opens the same page in a classic dialog (#65).
+    form: { showContextMenu: true },
+    client: { isClient: true, isUi16Compatible: true, onClick: 'x2256809TsanetRequest()' },
+    script: `function x2256809TsanetRequest() {
+    var dialog = new GlideModal('x_2256809_create_case', false, 'modal-lg');
+    dialog.setTitle('TSANet Request');
+    dialog.renderWithContent('<iframe src="/x_2256809_connect_create_case.do?sysparm_case=' + g_form.getUniqueValue() +
+        '" style="width:100%;height:36rem;border:0"></iframe>');
+}`,
     workspace: {
         isConfigurableWorkspace: true,
         showFormMenuButtonV2: true,
