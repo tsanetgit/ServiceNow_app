@@ -16,14 +16,40 @@ TSANetInbound.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
     // TSANet's request priority as the new case's priority (2 - High, 3 - Moderate, 4 - Low).
     CASE_PRIORITY: { HIGH: '2', MEDIUM: '3', LOW: '4' },
 
-    /** GlideAjax: what the Accept dialog needs. Parameter sysparm_case_id. Returns { linked, table, label }. */
+    /**
+     * GlideAjax: what the Accept dialog needs. Parameter sysparm_case_id. Returns { linked, table, label,
+     * suggested }, suggested being { sysId, number } of the case the partner named, or null.
+     */
     ajaxAcceptForm: function() {
         var self = this;
         return this._answer(function() {
             var tsanetCase = self._answerable(self.getParameter('sysparm_case_id'));
+            var linked = !!tsanetCase.getValue('host_record');
             // The picker resolves through the Case field (a task reference limited to the allowed tables).
-            return { linked: !!tsanetCase.getValue('host_record'), table: 'task', label: new TSANetHostRecords().label() };
+            return { linked: linked, table: 'task', label: new TSANetHostRecords().label(),
+                suggested: linked ? null : self._suggested(tsanetCase) };
         });
+    },
+
+    /**
+     * The case or incident the partner named in TSANet's "Customer Case # with <our company>" form field,
+     * if exactly one allowed record has that number and the agent can read it; otherwise null.
+     */
+    _suggested: function(tsanetCase) {
+        var fields;
+        try {
+            fields = JSON.parse(tsanetCase.getValue('custom_fields') || '[]');
+        } catch (e) {
+            return null;
+        }
+        var named = (Array.isArray(fields) ? fields : []).filter(function(f) {
+            return f && f.section == 'COMMON_CUSTOMER_SECTION' && /^customer case #/i.test(String(f.fieldName || '')) && String(f.value || '').trim();
+        })[0];
+        if (!named)
+            return null;
+        var hosts = new TSANetHostRecords();
+        var host = hosts.read(hosts.findByNumber(String(named.value).trim()), true);
+        return host ? { sysId: host.getUniqueValue(), number: host.getValue('number') } : null;
     },
 
     /**
