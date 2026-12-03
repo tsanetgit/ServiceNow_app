@@ -42,7 +42,7 @@ TSANetInbound.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         } catch (e) {
             return null;
         }
-        var named = (fields || []).filter(function(f) {
+        var named = (Array.isArray(fields) ? fields : []).filter(function(f) {
             return f && f.section == 'COMMON_CUSTOMER_SECTION' && /^customer case #/i.test(String(f.fieldName || '')) && String(f.value || '').trim();
         })[0];
         if (!named)
