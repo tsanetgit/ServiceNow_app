@@ -203,13 +203,25 @@ declare global {
                         table: 'sys_script'
                         id: 'd1377f00d5be4b169d2180b03ff0689a'
                     }
+                    br_case_tsanet_count: {
+                        table: 'sys_script'
+                        id: '324e798b882f4327ae5061107d8a5749'
+                    }
                     br_incident_owner_changed: {
                         table: 'sys_script'
                         id: 'c53c0a29dd0b472daa0af3163a899b41'
                     }
+                    br_incident_tsanet_count: {
+                        table: 'sys_script'
+                        id: 'f4084a8fa49047118a9f62c90d0a16f7'
+                    }
                     br_tsanet_case_update_failed_banner: {
                         table: 'sys_script'
                         id: '3fc9e13a70df48c8ac1ad926263a2009'
+                    }
+                    br_tsanet_case_workspace_route: {
+                        table: 'sys_script'
+                        id: '112b0aa702c34d0ab4db3056ef72783d'
                     }
                     case_related_list_notes: {
                         table: 'sys_ui_related_list_entry'
@@ -226,6 +238,18 @@ declare global {
                     case_related_lists: {
                         table: 'sys_ui_related_list'
                         id: '88fa7d2d9ff946d3b78b790e4f28bf83'
+                    }
+                    cs_case_tsanet_pointer: {
+                        table: 'sys_script_client'
+                        id: '336a9446d8e04e93a4a231f6c841c1d1'
+                    }
+                    cs_incident_tsanet_pointer: {
+                        table: 'sys_script_client'
+                        id: '96ba79f512804f8da22902a09a167895'
+                    }
+                    cs_tsanet_case_classic_pointer: {
+                        table: 'sys_script_client'
+                        id: 'b121e69310314ecf976f290a9a2cc125'
                     }
                     csm_case_related_list_tsanet: {
                         table: 'sys_ui_related_list_entry'
