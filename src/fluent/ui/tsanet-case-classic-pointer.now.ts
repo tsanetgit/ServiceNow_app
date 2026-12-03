@@ -23,8 +23,15 @@ BusinessRule({
 })
 
 // The same pointer on a classic case or incident form that has TSANet Cases: the classic forms have no
-// TSANet list, so the message says how many there are and opens the record in its workspace.
+// TSANet list, so the message says how many there are and opens the record in its workspace. Only for
+// TSANet users: others can't open TSANet Cases, so they get no count and no query runs for them. The rule
+// also runs for workspace loads, where nothing reads the count.
 const COUNT = `(function executeRule(current, previous) {
+    if (!gs.hasRole('x_2256809_connect.user'))
+        return;
+    // Found in the incident table (which includes its child tables) means an incident.
+    var incident = new GlideRecord('incident');
+    g_scratchpad.x_2256809_tsanet_incident = incident.isValid() && incident.get(current.getUniqueValue());
     var count = new GlideAggregate('x_2256809_connect_case');
     count.addQuery('host_record', current.getUniqueValue());
     count.addAggregate('COUNT');
@@ -32,13 +39,14 @@ const COUNT = `(function executeRule(current, previous) {
     g_scratchpad.x_2256809_tsanet_count = count.next() ? parseInt(count.getAggregate('COUNT'), 10) : 0;
 })(current, previous);`
 
-// An incident opens in the Service Operations Workspace, a case in the CSM workspace.
+// An incident opens in the Service Operations Workspace, a case in the CSM workspace; the server says
+// which, so tables that extend them get the right one.
 const HOST_MESSAGE = `function onLoad() {
     var count = g_scratchpad.x_2256809_tsanet_count;
     if (!count || g_form.isNewRecord())
         return;
     var table = g_form.getTableName();
-    var incident = table == 'incident';
+    var incident = !!g_scratchpad.x_2256809_tsanet_incident;
     var kind = incident ? 'incident' : 'case';
     var url = '/now/' + (incident ? 'sow' : 'cwf/agent') + '/record/' + table + '/' + g_form.getUniqueValue();
     g_form.addInfoMessage('This ' + kind + ' has ' + count + (count == 1 ? ' TSANet request' : ' TSANet requests') +
@@ -63,6 +71,8 @@ ClientScript({
     table: 'sn_customerservice_case',
     type: 'onLoad',
     uiType: 'desktop',
+    // Also on tables that extend case, which the app supports as host records.
+    appliesExtended: true,
     global: true,
     active: true,
     description: 'On the classic case form, says the case has TSANet requests and links to the case in the CSM workspace.',
@@ -86,6 +96,8 @@ ClientScript({
     table: 'incident',
     type: 'onLoad',
     uiType: 'desktop',
+    // Also on tables that extend incident, which the app supports as host records.
+    appliesExtended: true,
     global: true,
     active: true,
     description: 'On the classic incident form, says the incident has TSANet requests and links to it in the Service Operations Workspace.',
