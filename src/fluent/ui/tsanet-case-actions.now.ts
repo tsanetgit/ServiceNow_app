@@ -85,7 +85,9 @@ const acceptAction = UiAction({
                 { displayValue: 'A new case, created from this request', value: 'new' }] });
             // A real field of the TSANet Case (host_record), so the workspace can look up the cases.
             fields.push({ type: 'reference', name: 'host_record', label: 'Existing ' + form.label, reference: form.table,
-                referringTable: 'x_2256809_connect_case', referringRecordId: g_form.getUniqueValue(), value: '', displayValue: '' });
+                referringTable: 'x_2256809_connect_case', referringRecordId: g_form.getUniqueValue(),
+                // The case the partner named in TSANet's form, when there is one; the agent can change it.
+                value: form.suggested ? form.suggested.sysId : '', displayValue: form.suggested ? form.suggested.number : '' });
         }
         fields.push({ type: 'textarea', name: 'next_steps', label: 'Next steps', mandatory: true });
         g_modal.showFields({ title: 'Accept TSANet Case', fields: fields, size: 'md' }).then(function(result) {
