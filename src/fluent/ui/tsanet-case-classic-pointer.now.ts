@@ -1,0 +1,114 @@
+import { BusinessRule, ClientScript } from '@servicenow/sdk/core'
+
+// The TSANet Case's actions (Accept, Reject, notes and the rest) are workspace buttons only. On the
+// classic form, a message points to the same record in the workspace: the Service Operations Workspace
+// when the request belongs to an incident, the CSM workspace otherwise (#63).
+
+// Tells the form which workspace fits the record. Display rules run for workspaces too; only the
+// classic client script below reads the value.
+BusinessRule({
+    $id: Now.ID['br_tsanet_case_workspace_route'],
+    name: 'TSANet - workspace for the classic form',
+    table: 'x_2256809_connect_case',
+    when: 'display',
+    order: 100,
+    active: true,
+    description: 'Puts the workspace route that fits the TSANet Case in the scratchpad, for the classic form message.',
+    script: `(function executeRule(current, previous) {
+    // Found in the incident table (which includes its child tables) means an incident.
+    var incident = new GlideRecord('incident');
+    var isIncident = !current.host_record.nil() && incident.isValid() && incident.get(current.getValue('host_record'));
+    g_scratchpad.x_2256809_tsanet_workspace = isIncident ? 'sow' : 'cwf/agent';
+})(current, previous);`,
+})
+
+// The same pointer on a classic case or incident form that has TSANet Cases: the classic forms have no
+// TSANet list, so the message says how many there are and opens the record in its workspace.
+const COUNT = `(function executeRule(current, previous) {
+    var count = new GlideAggregate('x_2256809_connect_case');
+    count.addQuery('host_record', current.getUniqueValue());
+    count.addAggregate('COUNT');
+    count.query();
+    g_scratchpad.x_2256809_tsanet_count = count.next() ? parseInt(count.getAggregate('COUNT'), 10) : 0;
+})(current, previous);`
+
+// An incident opens in the Service Operations Workspace, a case in the CSM workspace.
+const HOST_MESSAGE = `function onLoad() {
+    var count = g_scratchpad.x_2256809_tsanet_count;
+    if (!count || g_form.isNewRecord())
+        return;
+    var table = g_form.getTableName();
+    var incident = table == 'incident';
+    var kind = incident ? 'incident' : 'case';
+    var url = '/now/' + (incident ? 'sow' : 'cwf/agent') + '/record/' + table + '/' + g_form.getUniqueValue();
+    g_form.addInfoMessage('This ' + kind + ' has ' + count + (count == 1 ? ' TSANet request' : ' TSANet requests') +
+        '. They and their actions are in the workspace. <a href="' + url + '">Open this ' + kind + ' in the ' +
+        (incident ? 'Service Operations Workspace' : 'CSM workspace') + '</a>');
+}`
+
+BusinessRule({
+    $id: Now.ID['br_case_tsanet_count'],
+    name: 'TSANet - count for the classic case form',
+    table: 'sn_customerservice_case',
+    when: 'display',
+    order: 200,
+    active: true,
+    description: 'Puts the number of TSANet Cases linked to the case in the scratchpad, for the classic form message.',
+    script: COUNT,
+})
+
+ClientScript({
+    $id: Now.ID['cs_case_tsanet_pointer'],
+    name: 'TSANet - requests in workspace message',
+    table: 'sn_customerservice_case',
+    type: 'onLoad',
+    uiType: 'desktop',
+    global: true,
+    active: true,
+    description: 'On the classic case form, says the case has TSANet requests and links to the case in the CSM workspace.',
+    script: HOST_MESSAGE,
+})
+
+BusinessRule({
+    $id: Now.ID['br_incident_tsanet_count'],
+    name: 'TSANet - count for the classic incident form',
+    table: 'incident',
+    when: 'display',
+    order: 200,
+    active: true,
+    description: 'Puts the number of TSANet Cases linked to the incident in the scratchpad, for the classic form message.',
+    script: COUNT,
+})
+
+ClientScript({
+    $id: Now.ID['cs_incident_tsanet_pointer'],
+    name: 'TSANet - requests in workspace message',
+    table: 'incident',
+    type: 'onLoad',
+    uiType: 'desktop',
+    global: true,
+    active: true,
+    description: 'On the classic incident form, says the incident has TSANet requests and links to it in the Service Operations Workspace.',
+    script: HOST_MESSAGE,
+})
+
+// Desktop only: workspaces don't run it, so the message shows on the classic form alone.
+ClientScript({
+    $id: Now.ID['cs_tsanet_case_classic_pointer'],
+    name: 'TSANet - open in workspace message',
+    table: 'x_2256809_connect_case',
+    type: 'onLoad',
+    uiType: 'desktop',
+    global: true,
+    active: true,
+    description: 'On the classic TSANet Case form, says the actions are in the workspace and links to the record there.',
+    script: `function onLoad() {
+    if (g_form.isNewRecord())
+        return;
+    var route = g_scratchpad.x_2256809_tsanet_workspace || 'cwf/agent';
+    var name = route == 'sow' ? 'Service Operations Workspace' : 'CSM workspace';
+    var url = '/now/' + route + '/record/x_2256809_connect_case/' + g_form.getUniqueValue();
+    g_form.addInfoMessage('Accept, Reject, notes and the other TSANet actions are in the workspace. ' +
+        '<a href="' + url + '">Open this TSANet Case in the ' + name + '</a>');
+}`,
+})
