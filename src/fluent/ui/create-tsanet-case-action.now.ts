@@ -4,6 +4,9 @@ import { userRole } from '../roles.now'
 // ⋯ Create TSANet Case on a case in the CSM/FSM Configurable Workspace: opens the
 // Create TSANet Case page in a modal, for the case it was started from. Starting from
 // the case is how an outbound TSANet Case begins, so it is linked to that case.
+// Shared with the classic right-click action (classic-create-actions.now.ts), so the two can't drift.
+export const CASE_CREATE_CONDITION = '!current.isNewRecord()'
+
 const createTsanetCase = UiAction({
     $id: Now.ID['action_create_tsanet_case'],
     table: 'sn_customerservice_case',
@@ -11,7 +14,7 @@ const createTsanetCase = UiAction({
     name: 'Create TSANet Case',
     hint: 'Start a TSANet collaboration with a partner for this case',
     roles: [userRole],
-    condition: '!current.isNewRecord()',
+    condition: CASE_CREATE_CONDITION,
     showInsert: false,
     showUpdate: true,
     order: 900,

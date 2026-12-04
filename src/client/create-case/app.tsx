@@ -60,7 +60,7 @@ export default function App() {
 
     useEffect(() => {
         if (!/^[0-9a-f]{32}$/.test(caseId)) {
-            setError('Open this from a case (⋯ Create TSANet Case) or an incident (⋯ TSANet Request).')
+            setError('Open this from a case (⋯ Create TSANet Case) or an incident (⋯ Create TSANet Request).')
             return
         }
         Promise.all([getCase(caseId), getCurrentUser()])

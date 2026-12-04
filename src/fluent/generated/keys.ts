@@ -147,6 +147,14 @@ declare global {
                         table: 'sysevent_script_action'
                         id: '11f5cdd4c5d247638f2e6d81d668f04a'
                     }
+                    action_classic_create_tsanet_case: {
+                        table: 'sys_ui_action'
+                        id: 'f362dfa93b2a4f8abdc64202183569e3'
+                    }
+                    action_classic_tsanet_request: {
+                        table: 'sys_ui_action'
+                        id: '1ef616cde5cc41649c38d7c96b93d666'
+                    }
                     action_create_tsanet_case: {
                         table: 'sys_ui_action'
                         id: '422d2538bf3d4e7e88acdd8184ef8959'
@@ -5578,6 +5586,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_action_role'
+                        id: 'b42e1dca3bbb4608bf5e8e3b1322ecac'
+                        key: {
+                            sys_ui_action: 'f362dfa93b2a4f8abdc64202183569e3'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'b44bc81108854f5aaca5cb023253447b'
                         key: {
@@ -6829,6 +6850,19 @@ declare global {
                         id: 'd756ea59ee0d4a57815672c15289ffeb'
                         key: {
                             sys_security_acl: 'f939a18454bb451db540a553551d12c2'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: 'd7d77914d9804523acf9bac1a5ad20e5'
+                        key: {
+                            sys_ui_action: '1ef616cde5cc41649c38d7c96b93d666'
                             sys_user_role: {
                                 id: '13c64c9ef7b54505a80e6f46530c6f51'
                                 key: {

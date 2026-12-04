@@ -1,17 +1,20 @@
 import { Record, UiAction } from '@servicenow/sdk/core'
 import { userRole } from '../roles.now'
 
-// ⋯ TSANet Request on an incident in the Service Operations Workspace: opens the Create TSANet Case
+// ⋯ Create TSANet Request on an incident in the Service Operations Workspace: opens the Create TSANet Case
 // page in a modal, for the incident it was started from, as the case's ⋯ Create TSANet Case does in
 // the CSM workspace. Shown only while incidents are allowed host records (TSANetHostRecords).
+// Shared with the classic right-click action (classic-create-actions.now.ts), so the two can't drift.
+export const INCIDENT_CREATE_CONDITION = "!current.isNewRecord() && new TSANetHostRecords().allows('incident')"
+
 const tsanetRequest = UiAction({
     $id: Now.ID['action_sow_incident_tsanet_request'],
     table: 'incident',
     actionName: 'x_2256809_connect_tsanet_request',
-    name: 'TSANet Request',
+    name: 'Create TSANet Request',
     hint: 'Start a TSANet collaboration with a partner for this incident',
     roles: [userRole],
-    condition: "!current.isNewRecord() && new TSANetHostRecords().allows('incident')",
+    condition: INCIDENT_CREATE_CONDITION,
     showInsert: false,
     showUpdate: true,
     order: 1100,
@@ -21,7 +24,7 @@ const tsanetRequest = UiAction({
         showFormMenuButtonV2: true,
         clientScriptV2: `function onClick(g_form) {
     g_modal.showFrame({
-        title: 'TSANet Request',
+        title: 'Create TSANet Request',
         url: '/x_2256809_connect_create_case.do?sysparm_case=' + g_form.getUniqueValue(),
         size: 'lg',
         height: '36rem'
@@ -39,15 +42,15 @@ const OVERFLOW_MENU = 1
 const tsanetRequestFormAction = Record({
     $id: Now.ID['form_action_sow_incident_tsanet_request'],
     table: 'sys_ux_form_action',
-    data: { name: 'TSANet Request', table: 'incident', action_type: 'ui_action', ui_action: tsanetRequest, active: true },
+    data: { name: 'Create TSANet Request', table: 'incident', action_type: 'ui_action', ui_action: tsanetRequest, active: true },
 })
 
 const tsanetRequestItem = Record({
     $id: Now.ID['form_action_item_sow_incident_tsanet_request'],
     table: 'sys_ux_form_action_layout_item',
     data: {
-        name: 'TSANet Request',
-        label: 'TSANet Request',
+        name: 'Create TSANet Request',
+        label: 'Create TSANet Request',
         table: 'incident',
         item_type: 'action',
         action: tsanetRequestFormAction,
