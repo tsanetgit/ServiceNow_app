@@ -10,11 +10,11 @@ ScriptInclude({
     // limits it to the app's user role.
     accessibleFrom: 'public',
     clientCallable: true,
-    description: 'Request information and Send information on a TSANet Case, called through GlideAjax.',
+    description: 'Request information, Send information and Close request on a TSANet Case, called through GlideAjax.',
     script: Now.include('../../server/script-includes/TSANetInformation.server.js'),
 })
 
-// The same users as the Request information and Send information actions.
+// The same users as the Request information, Send information and Close request actions.
 Acl({
     $id: Now.ID['acl_tsanet_information_execute'],
     type: 'client_callable_script_include',
