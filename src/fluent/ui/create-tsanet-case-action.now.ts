@@ -16,15 +16,7 @@ const createTsanetCase = UiAction({
     showUpdate: true,
     order: 900,
     // Client-side, like the case's other ⋯ items, since it only opens the modal.
-    // The classic UI: the form's right-click menu opens the same page in a classic dialog (#65).
-    form: { showContextMenu: true },
-    client: { isClient: true, isUi16Compatible: true, onClick: 'x2256809CreateTsanetCase()' },
-    script: `function x2256809CreateTsanetCase() {
-    var dialog = new GlideModal('x_2256809_create_case', false, 'modal-lg');
-    dialog.setTitle('Create TSANet Case');
-    dialog.renderWithContent('<iframe src="/x_2256809_connect_create_case.do?sysparm_case=' + g_form.getUniqueValue() +
-        '" style="width:100%;height:36rem;border:0"></iframe>');
-}`,
+    client: { isClient: true },
     workspace: {
         isConfigurableWorkspace: true,
         showFormMenuButtonV2: true,
