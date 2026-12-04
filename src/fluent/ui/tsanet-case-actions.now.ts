@@ -4,7 +4,7 @@ import { userRole } from '../roles.now'
 // Accept and Reject on an inbound TSANet Case in the CSM/FSM Configurable Workspace. Each
 // opens a dialog for what TSANet needs, then sends it through TSANetInbound (GlideAjax);
 // the server checks everything again and stores TSANet's reply on the TSANet Case.
-const ANSWERABLE = "current.direction == 'INBOUND' && (current.status == 'OPEN' || current.status == 'INFORMATION')"
+export const ANSWERABLE = "current.direction == 'INBOUND' && (current.status == 'OPEN' || current.status == 'INFORMATION')"
 
 // Shared by both dialogs, placed inside onClick so each action's script is self-contained.
 // Any failure shows on the form instead of failing silently.

@@ -1,7 +1,7 @@
 import { BusinessRule, ClientScript } from '@servicenow/sdk/core'
 
-// The TSANet Case's actions (Accept, Reject, notes and the rest) are workspace buttons only. On the
-// classic form, a message points to the same record in the workspace: the Service Operations Workspace
+// The TSANet Case's actions (notes and the rest) are workspace buttons; Accept and Reject are also in
+// the classic right-click menu (#65). On the classic form, a message points to the same record in the workspace: the Service Operations Workspace
 // when the request belongs to an incident, the CSM workspace otherwise (#63).
 
 // Tells the form which workspace fits the record. Display rules run for workspaces too; only the
@@ -120,7 +120,7 @@ ClientScript({
     var route = g_scratchpad.x_2256809_tsanet_workspace || 'cwf/agent';
     var name = route == 'sow' ? 'Service Operations Workspace' : 'CSM workspace';
     var url = '/now/' + route + '/record/x_2256809_connect_case/' + g_form.getUniqueValue();
-    g_form.addInfoMessage('Accept, Reject, notes and the other TSANet actions are in the workspace. ' +
+    g_form.addInfoMessage('Notes and the other TSANet actions are in the workspace. Accept and Reject are in the right-click menu. ' +
         '<a href="' + url + '">Open this TSANet Case in the ' + name + '</a>');
 }`,
 })
