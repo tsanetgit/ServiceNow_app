@@ -1,12 +1,14 @@
 /**
- * TSANetInformation - the server side of Request information and Send information on a TSANet Case.
+ * TSANetInformation - the server side of Request information, Send information and Close request on a
+ * TSANet Case: the one-step answers on a request after it was sent.
  *
  * Request information: on a request we received that is still Open, we ask the submitting partner for
  * more information (TSANet's Respond screen offers it next to Accept). Send information: on a request we
  * submitted that the partner put in Information, we answer. The buttons call it through GlideAjax; the
  * request's direction, status and the text are checked here, TSANet's answer is stored through
  * TSANetCaseStore with the status TSANet returns, and the step reaches the linked case's work notes
- * through the existing response copy.
+ * through the existing response copy. Close request: on a request we submitted that the partner accepted,
+ * we close it at TSANet (TSANet's guide: only the submitting side can close, after Accepted).
  */
 var TSANetInformation = Class.create();
 TSANetInformation.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
@@ -28,6 +30,21 @@ TSANetInformation.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         return this._answer(function() {
             return self.sendInformation(self.getParameter('sysparm_case_id'), self.getParameter('sysparm_text'));
         });
+    },
+
+    /** GlideAjax: close the request at TSANet. Parameter sysparm_case_id. */
+    ajaxClose: function() {
+        var self = this;
+        return this._answer(function() {
+            return self.closeRequest(self.getParameter('sysparm_case_id'));
+        });
+    },
+
+    /** Closes a request we submitted that the partner accepted. TSANet answers with the request, now Closed. */
+    closeRequest: function(caseSysId) {
+        var tsanetCase = this._read(caseSysId, 'OUTBOUND', 'ACCEPTED', 'Only a request we submitted that the partner accepted can be closed.');
+        var dto = this._client().close(tsanetCase.getValue('token'));
+        return this._store(dto, 'OUTBOUND');
     },
 
     /** Asks the submitting partner for more information on a received, still open request. */

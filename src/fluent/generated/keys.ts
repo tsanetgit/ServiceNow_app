@@ -187,6 +187,10 @@ declare global {
                         table: 'sys_ui_action'
                         id: '91b8babc120b46a78294edc872fd6ba7'
                     }
+                    action_tsanet_close_request: {
+                        table: 'sys_ui_action'
+                        id: '448cbc85a4a149dfa925fb0899b5a343'
+                    }
                     action_tsanet_create_note: {
                         table: 'sys_ui_action'
                         id: '00bcb29f7a8644cead1353fa872adab5'
@@ -469,6 +473,14 @@ declare global {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: '7b0499b04df146d1b3c183b631db4065'
                     }
+                    form_action_item_link_tsanet_close_request: {
+                        table: 'sys_ux_m2m_action_layout_item'
+                        id: '79ec28f86e35418487ddb1f34652c711'
+                    }
+                    form_action_item_link_tsanet_close_request_sow: {
+                        table: 'sys_ux_m2m_action_layout_item'
+                        id: '571ce9b48ffb4f8bb37b6d668b38d3e0'
+                    }
                     form_action_item_link_tsanet_create_note: {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: '53185ce58b4a4d7695c01731349a27b1'
@@ -522,6 +534,10 @@ declare global {
                     form_action_item_tsanet_change_case: {
                         table: 'sys_ux_form_action_layout_item'
                         id: '7d993c2c6c36448e8e0722be0110c3af'
+                    }
+                    form_action_item_tsanet_close_request: {
+                        table: 'sys_ux_form_action_layout_item'
+                        id: '17144b06caad4de5a29acfd0395cd477'
                     }
                     form_action_item_tsanet_create_note: {
                         table: 'sys_ux_form_action_layout_item'
@@ -956,6 +972,19 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_log'
                             element: 'result'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: '02a75d1812e14ac081e4cc0cbe6847e9'
+                        key: {
+                            sys_ui_action: '448cbc85a4a149dfa925fb0899b5a343'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
@@ -4799,6 +4828,13 @@ declare global {
                                 }
                             }
                             element: 'direction'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_form_action'
+                        id: '9709f07458aa45098b53ef03eed613b6'
+                        key: {
+                            ui_action: '448cbc85a4a149dfa925fb0899b5a343'
                         }
                     },
                     {

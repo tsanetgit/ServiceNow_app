@@ -680,3 +680,87 @@ Record({
     table: 'sys_ux_m2m_action_layout_item',
     data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: sendInfoItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'primary', order: 150, active: true },
 })
+
+// Close request (#59): on a request we submitted that the partner accepted (TSANet's guide: only the
+// submitting side can close, after Accepted). A confirmation, then TSANetInformation.ajaxClose; the server
+// checks direction and status again. Nothing to retype, so any error just shows on the form.
+const closeRequestAction = UiAction({
+    $id: Now.ID['action_tsanet_close_request'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_close_request',
+    name: 'Close request',
+    hint: 'Close this request at TSANet; the partner sees it closed',
+    roles: [userRole],
+    condition: "current.direction == 'OUTBOUND' && current.status == 'ACCEPTED' && !current.token.nil()",
+    showInsert: false,
+    showUpdate: true,
+    order: 160,
+    client: { isClient: true },
+    workspace: {
+        isConfigurableWorkspace: true,
+        showFormButtonV2: true,
+        clientScriptV2: `function onClick(g_form) {
+    var number = g_form.getValue('number');
+    g_modal.confirm('Close request', 'Close ' + number + ' at TSANet? The partner sees it closed, and it cannot be reopened from ServiceNow.', function(confirmed) {
+        if (!confirmed)
+            return;
+        try {
+            var ga = new GlideAjax('x_2256809_connect.TSANetInformation');
+            ga.addParam('sysparm_name', 'ajaxClose');
+            ga.addParam('sysparm_case_id', g_form.getUniqueValue());
+            ga.getXMLAnswer(function(answer) {
+                var r = { error: 'No answer from the server. Reload the form to check whether it reached TSANet.' };
+                if (answer) {
+                    try {
+                        r = JSON.parse(answer);
+                    } catch (e) {
+                        r = { error: 'Unexpected answer from the server: ' + answer };
+                    }
+                }
+                g_form.clearMessages();
+                if (r.error) {
+                    g_form.addErrorMessage(r.error);
+                } else {
+                    g_form.reload();
+                    g_form.addInfoMessage('Closed. TSANet has closed ' + number + '.');
+                }
+            });
+        } catch (e) {
+            g_form.addErrorMessage('Could not close: ' + e.message);
+        }
+    });
+}`,
+    },
+})
+
+const closeRequestItem = Record({
+    $id: Now.ID['form_action_item_tsanet_close_request'],
+    table: 'sys_ux_form_action_layout_item',
+    data: {
+        name: 'Close request',
+        label: 'Close request',
+        table: 'x_2256809_connect_case',
+        item_type: 'action',
+        action: Record({
+            $id: Now.ID['form_action_tsanet_close_request'],
+            table: 'sys_ux_form_action',
+            data: { name: 'Close request', table: 'x_2256809_connect_case', action_type: 'ui_action', ui_action: closeRequestAction, active: true },
+        }),
+        overflow: false,
+        color: 'secondary',
+        order: 160,
+        active: true,
+    },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_close_request'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: caseActionLayout, ux_form_action_layout_item: closeRequestItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 160, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_close_request_sow'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: closeRequestItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 160, active: true },
+})
