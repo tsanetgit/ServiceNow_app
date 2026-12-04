@@ -75,6 +75,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: '075e87d06c6644ad9462e45b235ece0d'
                     }
+                    acl_page_accept_dialog_read: {
+                        table: 'sys_security_acl'
+                        id: 'beb9d0ffe9824205b11da8e4f6c198ab'
+                    }
                     acl_page_create_case_read: {
                         table: 'sys_security_acl'
                         id: 'aecb84bfd08c4dbdb8feb8e2f9ca1301'
@@ -5888,6 +5892,19 @@ declare global {
                             name: 'x_2256809_connect_response'
                             element: 'tsanet_created'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'bba31ebdaf5d434590d585b24de0244a'
+                        key: {
+                            sys_security_acl: 'beb9d0ffe9824205b11da8e4f6c198ab'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {

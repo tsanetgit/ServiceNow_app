@@ -1,4 +1,4 @@
-import { UiAction, UiPage } from '@servicenow/sdk/core'
+import { Acl, UiAction, UiPage } from '@servicenow/sdk/core'
 import { userRole } from '../roles.now'
 import { ANSWERABLE } from './tsanet-case-actions.now'
 
@@ -72,12 +72,13 @@ function x2256809RejectOk() {
             // No answer means the call never got through, not success.
             result = { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Your answer may not have reached TSANet; reload the form to check its status.' };
         }
+        GlideModal.get().destroy();
+        // A server error closes the dialog, as in the workspace: TSANet may already have the answer
+        // (stored later by the sync), so the dialog never offers a second send.
         if (result.error) {
-            error.innerText = result.error;
-            gel('x2256809_reject_ok').disabled = false;
+            g_form.addErrorMessage(result.error);
             return;
         }
-        GlideModal.get().destroy();
         location.reload();
     });
 }`,
@@ -167,13 +168,24 @@ function x2256809AcceptOk() {
     ga.addParam('sysparm_next_steps', nextSteps);
     ga.getXMLAnswer(function(answer) {
         var result = x2256809AcceptParse(answer);
+        GlideModal.get().destroy();
+        // A server error closes the dialog, as in the workspace: TSANet may already have the answer
+        // (stored later by the sync), so the dialog never offers a second send.
         if (result.error) {
-            error.innerText = result.error;
-            gel('x2256809_accept_ok').disabled = false;
+            g_form.addErrorMessage(result.error);
             return;
         }
-        GlideModal.get().destroy();
         location.reload();
     });
 }`,
+})
+
+// The Accept dialog page is for the same users as the right-click items that open it, also when its
+// URL is opened directly, like the Create TSANet Case page (acls/create-case-page.now.ts).
+Acl({
+    $id: Now.ID['acl_page_accept_dialog_read'],
+    type: 'ui_page',
+    name: 'x_2256809_connect_accept_dialog',
+    operation: 'read',
+    roles: [userRole],
 })

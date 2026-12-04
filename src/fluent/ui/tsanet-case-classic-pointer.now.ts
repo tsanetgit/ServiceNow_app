@@ -1,8 +1,10 @@
 import { BusinessRule, ClientScript } from '@servicenow/sdk/core'
+import { ANSWERABLE } from './tsanet-case-actions.now'
 
 // The TSANet Case's actions (notes and the rest) are workspace buttons; Accept and Reject are also in
-// the classic right-click menu (#65). On the classic form, a message points to the same record in the workspace: the Service Operations Workspace
-// when the request belongs to an incident, the CSM workspace otherwise (#63).
+// the classic right-click menu (#65). On the classic form, a message points to the same record in the
+// workspace: the Service Operations Workspace when the request belongs to an incident, the CSM
+// workspace otherwise (#63).
 
 // Tells the form which workspace fits the record. Display rules run for workspaces too; only the
 // classic client script below reads the value.
@@ -19,6 +21,8 @@ BusinessRule({
     var incident = new GlideRecord('incident');
     var isIncident = !current.host_record.nil() && incident.isValid() && incident.get(current.getValue('host_record'));
     g_scratchpad.x_2256809_tsanet_workspace = isIncident ? 'sow' : 'cwf/agent';
+    // Whether the classic right-click Accept and Reject are there: the same role and condition as theirs.
+    g_scratchpad.x_2256809_tsanet_answerable = gs.hasRole('x_2256809_connect.user') && (${ANSWERABLE});
 })(current, previous);`,
 })
 
@@ -120,7 +124,8 @@ ClientScript({
     var route = g_scratchpad.x_2256809_tsanet_workspace || 'cwf/agent';
     var name = route == 'sow' ? 'Service Operations Workspace' : 'CSM workspace';
     var url = '/now/' + route + '/record/x_2256809_connect_case/' + g_form.getUniqueValue();
-    g_form.addInfoMessage('Notes and the other TSANet actions are in the workspace. Accept and Reject are in the right-click menu. ' +
+    var menu = g_scratchpad.x_2256809_tsanet_answerable ? 'Accept and Reject are in the right-click menu. ' : '';
+    g_form.addInfoMessage('Notes and the other TSANet actions are in the workspace. ' + menu +
         '<a href="' + url + '">Open this TSANet Case in the ' + name + '</a>');
 }`,
 })
