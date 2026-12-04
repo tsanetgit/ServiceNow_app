@@ -75,6 +75,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: '075e87d06c6644ad9462e45b235ece0d'
                     }
+                    acl_page_accept_dialog_read: {
+                        table: 'sys_security_acl'
+                        id: 'beb9d0ffe9824205b11da8e4f6c198ab'
+                    }
                     acl_page_create_case_read: {
                         table: 'sys_security_acl'
                         id: 'aecb84bfd08c4dbdb8feb8e2f9ca1301'
@@ -147,9 +151,17 @@ declare global {
                         table: 'sysevent_script_action'
                         id: '11f5cdd4c5d247638f2e6d81d668f04a'
                     }
+                    action_classic_accept: {
+                        table: 'sys_ui_action'
+                        id: '0d877c24b9244394ad09ec04f4d5fe7b'
+                    }
                     action_classic_create_tsanet_case: {
                         table: 'sys_ui_action'
                         id: 'f362dfa93b2a4f8abdc64202183569e3'
+                    }
+                    action_classic_reject: {
+                        table: 'sys_ui_action'
+                        id: '39b98242547c4c79aaf899cc73e3731a'
                     }
                     action_classic_tsanet_request: {
                         table: 'sys_ui_action'
@@ -2120,6 +2132,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_action_role'
+                        id: '2f2d3e27b0ff47579422c58d061c40c9'
+                        key: {
+                            sys_ui_action: '39b98242547c4c79aaf899cc73e3731a'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '2f396115cf5f4c14a047d3c25e7b2ea7'
                         key: {
@@ -2355,6 +2380,19 @@ declare global {
                             name: 'x_2256809_connect_case'
                             element: 'submitter_name'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: '38e251305d704e0c9168aa09dbb65b57'
+                        key: {
+                            sys_ui_action: '0d877c24b9244394ad09ec04f4d5fe7b'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
@@ -2649,6 +2687,13 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_note'
                             element: 'priority'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_page'
+                        id: '458c8ef2d94d43b6b639248d42d5cb6a'
+                        key: {
+                            endpoint: 'x_2256809_connect_accept_dialog.do'
                         }
                     },
                     {
@@ -5847,6 +5892,19 @@ declare global {
                             name: 'x_2256809_connect_response'
                             element: 'tsanet_created'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'bba31ebdaf5d434590d585b24de0244a'
+                        key: {
+                            sys_security_acl: 'beb9d0ffe9824205b11da8e4f6c198ab'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
