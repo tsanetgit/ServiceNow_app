@@ -1,11 +1,14 @@
 import { UiAction } from '@servicenow/sdk/core'
 import { userRole } from '../roles.now'
+import { CASE_CREATE_CONDITION } from './create-tsanet-case-action.now'
+import { INCIDENT_CREATE_CONDITION } from './sow-incident-action.now'
 
 // The classic UI's way to start a TSANet request (#65): an item in the right-click menu of the classic
 // case and incident forms, opening the same Create TSANet Case page in a classic dialog. They are
 // separate from the workspace actions (create-tsanet-case-action.now.ts, sow-incident-action.now.ts):
 // on the PDI, the classic UI didn't show the workspace actions even with their classic settings on,
-// while a classic-only action showed. Keep the roles and conditions of each pair the same.
+// while a classic-only action showed. Each pair uses the same role (userRole) and the same condition
+// constant, exported by the workspace action's file.
 
 UiAction({
     $id: Now.ID['action_classic_create_tsanet_case'],
@@ -14,7 +17,7 @@ UiAction({
     name: 'Create TSANet Case',
     hint: 'Start a TSANet collaboration with a partner for this case',
     roles: [userRole],
-    condition: '!current.isNewRecord()',
+    condition: CASE_CREATE_CONDITION,
     showInsert: false,
     showUpdate: true,
     order: 900,
@@ -35,7 +38,7 @@ UiAction({
     name: 'Create TSANet Request',
     hint: 'Start a TSANet collaboration with a partner for this incident',
     roles: [userRole],
-    condition: "!current.isNewRecord() && new TSANetHostRecords().allows('incident')",
+    condition: INCIDENT_CREATE_CONDITION,
     showInsert: false,
     showUpdate: true,
     order: 1100,

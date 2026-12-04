@@ -4,6 +4,9 @@ import { userRole } from '../roles.now'
 // ⋯ Create TSANet Request on an incident in the Service Operations Workspace: opens the Create TSANet Case
 // page in a modal, for the incident it was started from, as the case's ⋯ Create TSANet Case does in
 // the CSM workspace. Shown only while incidents are allowed host records (TSANetHostRecords).
+// Shared with the classic right-click action (classic-create-actions.now.ts), so the two can't drift.
+export const INCIDENT_CREATE_CONDITION = "!current.isNewRecord() && new TSANetHostRecords().allows('incident')"
+
 const tsanetRequest = UiAction({
     $id: Now.ID['action_sow_incident_tsanet_request'],
     table: 'incident',
@@ -11,7 +14,7 @@ const tsanetRequest = UiAction({
     name: 'Create TSANet Request',
     hint: 'Start a TSANet collaboration with a partner for this incident',
     roles: [userRole],
-    condition: "!current.isNewRecord() && new TSANetHostRecords().allows('incident')",
+    condition: INCIDENT_CREATE_CONDITION,
     showInsert: false,
     showUpdate: true,
     order: 1100,
