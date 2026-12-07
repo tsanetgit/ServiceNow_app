@@ -97,7 +97,7 @@ TSANetInformation.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         var stored = new TSANetCaseStore().upsert(dto, null, direction);
         if (!stored) {
             // TSANet has the answer; the next sync run stores it.
-            gs.error('[TSANet] Information on ' + dto.token + ' was sent to TSANet but could not be stored');
+            gs.error('[TSANet] The step on ' + dto.token + ' was sent to TSANet but could not be stored');
             throw this._client()._error('TSANet has it, but it could not be stored here yet. It will show after the next sync.', 0);
         }
         return { number: stored.number, status: dto.status };
