@@ -279,6 +279,10 @@ declare global {
                         table: 'sys_ui_related_list_entry'
                         id: '7e0cb14e3a3b43cf9b9e14f8d010e1f8'
                     }
+                    csm_incident_related_list_tsanet: {
+                        table: 'sys_ui_related_list_entry'
+                        id: '2e1cdbbe81c045f7a37b313698f1b0c3'
+                    }
                     csp_connection_info_get: {
                         table: 'sys_scope_privilege'
                         id: 'bc494caae862474baac221df031aecf4'
@@ -878,6 +882,11 @@ declare global {
                     webhook_delivery_cleanup: {
                         table: 'sys_auto_flush'
                         id: 'd528ea698477410dac4d95636f7e8b00'
+                    }
+                    workspace_incident_related_list_tsanet: {
+                        table: 'sys_ui_related_list_entry'
+                        id: 'eb8b1700f4d5425d8e4909c24b67f2d3'
+                        deleted: true
                     }
                     ws_audience_user: {
                         table: 'sys_ux_applicability'
