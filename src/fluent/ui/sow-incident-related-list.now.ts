@@ -34,3 +34,19 @@ Record({
         related_list: TSANET_REQUEST_RELATED_LIST,
     },
 })
+
+// The same list on an incident opened in the CSM/FSM Configurable Workspace, which reads the incident's
+// "workspace_uib" view related list (not the "workspace" view, which is the ITSM Workspace's). That list
+// belongs to the CSM and FSM Configurable Workspace Integrations app, so again only our own entry is
+// added; where the view doesn't exist the entry points at nothing and doesn't show.
+const WORKSPACE_INCIDENT_RELATED_LIST = 'd757d2b70fe31010036a83fa68767eea'
+
+Record({
+    $id: Now.ID['csm_incident_related_list_tsanet'],
+    table: 'sys_ui_related_list_entry',
+    data: {
+        list_id: WORKSPACE_INCIDENT_RELATED_LIST,
+        position: 12,
+        related_list: TSANET_REQUEST_RELATED_LIST,
+    },
+})
