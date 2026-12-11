@@ -2,7 +2,9 @@
  * TSANetAttachments - sends files from a TSANet Case to the partner through TSANet (v1 forward).
  *
  * TSANet doesn't store files: it forwards each one to the storage TSANet set up for each member, and
- * answers 200 with one result per file (receiverStatus SUCCESS, or e.g. CONFIG_MISSING with a message).
+ * answers 200 with one result per file, in the order sent. receiverStatus is delivery to the request's
+ * receiving company and submitterStatus to its submitting company, whichever side sends: the partner's
+ * is receiverStatus on a request we submitted and submitterStatus on one we received.
  * The files are attachments of the TSANet Case or of its linked case or incident. A file that reached the
  * partner and came from the linked record is copied to the TSANet Case, so the TSANet Case shows what
  * was shared, and the linked record's work notes name the files sent.
@@ -15,9 +17,8 @@
 var TSANetAttachments = Class.create();
 TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
     CASE_TABLE: 'x_2256809_connect_case',
-    // The same rule as Create note: TSANet takes updates on an accepted request, or one asking for information.
-    SENDABLE: ['ACCEPTED', 'INFORMATION'],
-    MAX_TEXT: 5000,
+    // The API's limit for the description (forwardAttachment, maxLength 500).
+    MAX_TEXT: 500,
     B64: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',
 
     /** GlideAjax: send files. Parameters sysparm_case_id, sysparm_attachment_ids (comma-separated), sysparm_text. */
@@ -45,9 +46,11 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         var results;
         try {
             var body = this._body(sa, boundary, description, files);
-            bodyId = sa.writeBase64(tsanetCase, 'tsanet-upload-' + boundary + '.bin', 'application/octet-stream', body);
+            // No file extension: the platform's MIME check refuses a name like .bin whose content it reads as another type.
+            bodyId = sa.writeBase64(tsanetCase, 'tsanet-upload-' + boundary, 'multipart/form-data', body);
+            // Nothing has reached TSANet yet, so sending again is safe.
             if (!bodyId)
-                throw this._client()._error('The files could not be prepared for sending', 0);
+                throw this._inputError('The files could not be prepared for sending.');
             results = this._client().uploadAttachments(tsanetCase.getValue('token'), bodyId, boundary, {
                 description: description,
                 files: files.map(function(f) { return f.name; }),
@@ -69,7 +72,8 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
             throw this._inputError('The TSANet Case could not be read.');
         if (!gr.getValue('token'))
             throw this._inputError('This TSANet Case has no TSANet request yet.');
-        if (this.SENDABLE.indexOf(gr.getValue('status')) < 0)
+        // The same rule as Create note: TSANet takes updates on an accepted request, or one asking for information.
+        if (TSANetNotes.prototype.NOTABLE.indexOf(gr.getValue('status')) < 0)
             throw this._inputError('Files can be sent only on an accepted request or one asking for information. This one is ' +
                 gr.getDisplayValue('status') + '.');
         return gr;
@@ -77,19 +81,21 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
 
     /** The chosen attachments, each of the TSANet Case or of its linked record (read as the user). */
     _files: function(tsanetCase, ids) {
+        // Each owner's sys_id with its table: an attachment must match both.
         var owners = {};
-        owners[tsanetCase.getUniqueValue()] = true;
+        owners[tsanetCase.getUniqueValue()] = this.CASE_TABLE;
         var host = tsanetCase.getValue('host_record') && new TSANetHostRecords().linked(tsanetCase.getValue('host_record'), true);
         if (host)
-            owners[host.getUniqueValue()] = true;
+            owners[host.getUniqueValue()] = host.getRecordClassName();
         var files = [], seen = {};
         (ids || []).forEach(function(id) {
             id = String(id || '').trim();
             if (!id || seen[id])
                 return;
             seen[id] = true;
-            var a = new GlideRecord('sys_attachment');
-            if (!/^[0-9a-f]{32}$/.test(id) || !a.get(id) || !owners[a.getValue('table_sys_id')])
+            // Read as the user, so an attachment's own ACLs apply as well as its record's.
+            var a = new GlideRecordSecure('sys_attachment');
+            if (!/^[0-9a-f]{32}$/.test(id) || !a.get(id) || owners[a.getValue('table_sys_id')] != a.getValue('table_name'))
                 throw this._inputError('A chosen file is not attached to this TSANet Case or its linked record.');
             files.push({ attachment: a, name: a.getValue('file_name'), type: a.getValue('content_type') || 'application/octet-stream',
                 fromHost: a.getValue('table_sys_id') != tsanetCase.getUniqueValue() });
@@ -117,6 +123,9 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
             var pad = (3 - (carry.length + self._utf8(head + '\r\n').length) % 3) % 3;
             text(head + (pad ? 'X-Pad: ' + (pad == 1 ? 'x' : 'xx') + '\r\n' : '') + '\r\n');
             var b64 = String(sa.getContentBase64(f.attachment) || '').replace(/\s/g, '');
+            // The platform returns nothing for a file over its read limit: never send that as an empty file.
+            if (!b64 && parseInt(f.attachment.getValue('size_bytes'), 10) > 0)
+                throw self._inputError(f.name + ' is too large to send.');
             f.base64 = b64;
             // A padded last quartet holds the file's last 1 or 2 bytes: carry them into the next text.
             var tail = b64.indexOf('=') >= 0 ? b64.length - 4 : b64.length;
@@ -132,9 +141,11 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
     /** Copies each file that reached the partner from the linked record to the TSANet Case, and notes the send. */
     _keep: function(tsanetCase, files, results) {
         var sa = new GlideSysAttachment(), sent = [];
-        var answer = results.map(function(r) {
-            var ok = r && r.receiverStatus == 'SUCCESS';
-            var file = files.filter(function(f) { return f.name == (r && r.fileName); })[0];
+        var side = tsanetCase.getValue('direction') == 'OUTBOUND' ? 'receiver' : 'submitter';
+        // results[i] is files[i]: TSANet answers in the order the files were sent, so equal names can't mix up.
+        var answer = results.map(function(r, i) {
+            var ok = !!r && r[side + 'Status'] == 'SUCCESS';
+            var file = files[i];
             if (ok && file) {
                 sent.push(file.name);
                 if (file.fromHost) {
@@ -145,8 +156,8 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
                     }
                 }
             }
-            return { fileName: String((r && r.fileName) || ''), sent: ok,
-                message: ok ? '' : String((r && (r.receiverMessage || r.receiverStatus)) || 'Not sent') };
+            return { fileName: String((r && r.fileName) || (file && file.name) || ''), sent: ok,
+                message: ok ? '' : String((r && (r[side + 'Message'] || r[side + 'Status'])) || 'Not sent') };
         });
         if (sent.length) {
             var partner = tsanetCase.getValue(tsanetCase.getValue('direction') == 'OUTBOUND' ? 'received_company_name' : 'submitted_company_name');
