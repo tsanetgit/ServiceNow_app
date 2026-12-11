@@ -837,15 +837,12 @@ const sendFilesAction = UiAction({
                 g_form.clearMessages();
                 if (r.error)
                     return g_form.addErrorMessage(r.error);
-                var sent = [];
                 for (var m = 0; m < r.results.length; m++) {
                     if (r.results[m].sent)
-                        sent.push(r.results[m].fileName);
+                        g_form.addInfoMessage('Sent to the partner: ' + r.results[m].fileName);
                     else
                         g_form.addErrorMessage('Not sent: ' + r.results[m].fileName + '. ' + r.results[m].message);
                 }
-                if (sent.length)
-                    g_form.addInfoMessage('Sent to the partner: ' + sent.join(', '));
             });
         });
     }
