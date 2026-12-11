@@ -99,6 +99,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'df470c48ecd949b980b9ebe4ce6379e2'
                     }
+                    acl_tsanet_attachments_execute: {
+                        table: 'sys_security_acl'
+                        id: '290a2873beac4a8da722aaa106e56467'
+                    }
                     acl_tsanet_change_case_execute: {
                         table: 'sys_security_acl'
                         id: '8d8fba3c9a8a468396707c888545e955'
@@ -818,6 +822,10 @@ declare global {
                     tsanet_api_oauth_template: {
                         table: 'sys_alias_templates'
                         id: '50fb810c859c41b9b13bdf9cb7a95931'
+                    }
+                    tsanet_attachments: {
+                        table: 'sys_script_include'
+                        id: 'ad99ab95cb984aa6a8f2e8c425389aae'
                     }
                     tsanet_case_store: {
                         table: 'sys_script_include'
@@ -4576,6 +4584,19 @@ declare global {
                             }
                             element: 'update_failed_at'
                             position: '14'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '8ecf4a95cb7f4341add092005473131d'
+                        key: {
+                            sys_security_acl: '290a2873beac4a8da722aaa106e56467'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
