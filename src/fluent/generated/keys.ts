@@ -211,6 +211,10 @@ declare global {
                         table: 'sys_ui_action'
                         id: '0d42ac72164d48679f77bc65fcb1ec0f'
                     }
+                    action_tsanet_send_files: {
+                        table: 'sys_ui_action'
+                        id: 'd1d8107d9e4141179d7d275dd5a929e6'
+                    }
                     action_tsanet_send_information: {
                         table: 'sys_ui_action'
                         id: '6d96ee424679492b8bb506a63f6b7862'
@@ -522,6 +526,14 @@ declare global {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: 'd05ae30e2fb047ea83625c062070dcbc'
                     }
+                    form_action_item_link_tsanet_send_files: {
+                        table: 'sys_ux_m2m_action_layout_item'
+                        id: '246c9c900b184a39bd2d70acf0bf9064'
+                    }
+                    form_action_item_link_tsanet_send_files_sow: {
+                        table: 'sys_ux_m2m_action_layout_item'
+                        id: '1f9fac47fd3d42da8ef549345fd71abb'
+                    }
                     form_action_item_link_tsanet_send_information: {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: 'e1e728b9ed204ff3a5be9969cb48c200'
@@ -563,6 +575,10 @@ declare global {
                     form_action_item_tsanet_request_information: {
                         table: 'sys_ux_form_action_layout_item'
                         id: '595618bcac4041dfbf30af97bb3b8c36'
+                    }
+                    form_action_item_tsanet_send_files: {
+                        table: 'sys_ux_form_action_layout_item'
+                        id: 'bc60d481a9da481895700cb66e064456'
                     }
                     form_action_item_tsanet_send_information: {
                         table: 'sys_ux_form_action_layout_item'
@@ -4298,6 +4314,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ux_form_action'
+                        id: '83a868a273454af2adc07e0bd2e5bc1a'
+                        key: {
+                            ui_action: 'd1d8107d9e4141179d7d275dd5a929e6'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '83a8a38eaa174899a23732c11d8c376e'
                         key: {
@@ -7982,6 +8005,19 @@ declare global {
                             }
                             element: 'custom_fields_text'
                             position: '12'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: 'fa049de5384345a1ba0adee969d2f8ed'
+                        key: {
+                            sys_ui_action: 'd1d8107d9e4141179d7d275dd5a929e6'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
