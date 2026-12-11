@@ -33,7 +33,8 @@ UiAction({
         } catch (e) {
             r = { files: [1] };
         }
-        if (r.files && !r.files.length)
+        // No answer at all (JSON.parse(null) is null) also goes to the dialog, which says so.
+        if (r && r.files && !r.files.length)
             return g_form.addInfoMessage('Attach the files to this TSANet Case or its linked case first (paperclip), then send.');
         // Anything else, errors included, goes to the dialog, which shows them.
         var dialog = new GlideModal('x_2256809_connect_send_files_dialog', false, 'modal-md');
