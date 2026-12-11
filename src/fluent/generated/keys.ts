@@ -83,6 +83,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'aecb84bfd08c4dbdb8feb8e2f9ca1301'
                     }
+                    acl_page_send_files_dialog_read: {
+                        table: 'sys_security_acl'
+                        id: '125ac1063a71437aab6b22955a461065'
+                    }
                     acl_response_create: {
                         table: 'sys_security_acl'
                         id: '90f3eafcfb6847a5ad120b38b99c3df5'
@@ -166,6 +170,10 @@ declare global {
                     action_classic_reject: {
                         table: 'sys_ui_action'
                         id: '39b98242547c4c79aaf899cc73e3731a'
+                    }
+                    action_classic_send_files: {
+                        table: 'sys_ui_action'
+                        id: '784ed4ca33634ebc84f35b7195c1aeec'
                     }
                     action_classic_tsanet_request: {
                         table: 'sys_ui_action'
@@ -4176,6 +4184,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '7fed727e9967405cb3af48c39af5e1e7'
+                        key: {
+                            sys_security_acl: '125ac1063a71437aab6b22955a461065'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '8069d55a4b784a3cb55172d1eecf945f'
                         key: {
@@ -4607,6 +4628,13 @@ declare global {
                             }
                             element: 'update_failed_at'
                             position: '14'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_page'
+                        id: '8ecd852af9f549539f49447b3033a019'
+                        key: {
+                            endpoint: 'x_2256809_connect_send_files_dialog.do'
                         }
                     },
                     {
@@ -5890,6 +5918,19 @@ declare global {
                             name: 'x_2256809_connect_note'
                             element: 'creator_name'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: 'b8ed2e14f90b4947ad6f2bf43a2c77cf'
+                        key: {
+                            sys_ui_action: '784ed4ca33634ebc84f35b7195c1aeec'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {

@@ -768,7 +768,10 @@ Record({
 // Send file to partner (#73): on a request TSANet takes updates on (the Create note rule), in either
 // direction. Lists the files of the TSANet Case and its linked record (TSANetAttachments.ajaxFiles), asks
 // which to send and a description, then sends them (ajaxSend) and shows one line per file. A refusal before
-// anything reached TSANet (the retry flag) reopens the dialog with the choices kept.
+// anything reached TSANet (the retry flag) reopens the dialog with the choices kept. The classic right-click
+// item (classic-send-files-action.now.ts) shares SENDABLE.
+export const SENDABLE = "(current.status == 'ACCEPTED' || current.status == 'INFORMATION') && !current.token.nil()"
+
 const sendFilesAction = UiAction({
     $id: Now.ID['action_tsanet_send_files'],
     table: 'x_2256809_connect_case',
@@ -776,7 +779,7 @@ const sendFilesAction = UiAction({
     name: 'Send file to partner',
     hint: 'Send files attached here or to the linked case to the partner through TSANet',
     roles: [userRole],
-    condition: "(current.status == 'ACCEPTED' || current.status == 'INFORMATION') && !current.token.nil()",
+    condition: SENDABLE,
     showInsert: false,
     showUpdate: true,
     order: 155,
