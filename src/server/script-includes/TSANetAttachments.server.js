@@ -30,6 +30,31 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         });
     },
 
+    /** GlideAjax: the files that can be sent. Parameter sysparm_case_id. */
+    ajaxFiles: function() {
+        var self = this;
+        return this._answer(function() {
+            return self.files(self.getParameter('sysparm_case_id'));
+        });
+    },
+
+    /** The attachments of the TSANet Case and its linked record: { files: [{ id, name, sizeBytes, from }] }. */
+    files: function(caseSysId) {
+        var owners = this._owners(this._read(caseSysId));
+        var list = [];
+        for (var sysId in owners) {
+            var a = new GlideRecordSecure('sys_attachment');
+            a.addQuery('table_sys_id', sysId);
+            a.addQuery('table_name', owners[sysId].table);
+            a.orderBy('file_name');
+            a.query();
+            while (a.next())
+                list.push({ id: a.getUniqueValue(), name: a.getValue('file_name'),
+                    sizeBytes: parseInt(a.getValue('size_bytes'), 10) || 0, from: owners[sysId].label });
+        }
+        return { files: list };
+    },
+
     /** Sends the attachments; returns { results: [{ fileName, sent, message }] }. */
     send: function(caseSysId, attachmentIds, description) {
         var tsanetCase = this._read(caseSysId);
@@ -81,12 +106,7 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
 
     /** The chosen attachments, each of the TSANet Case or of its linked record (read as the user). */
     _files: function(tsanetCase, ids) {
-        // Each owner's sys_id with its table: an attachment must match both.
-        var owners = {};
-        owners[tsanetCase.getUniqueValue()] = this.CASE_TABLE;
-        var host = tsanetCase.getValue('host_record') && new TSANetHostRecords().linked(tsanetCase.getValue('host_record'), true);
-        if (host)
-            owners[host.getUniqueValue()] = host.getRecordClassName();
+        var owners = this._owners(tsanetCase);
         var files = [], seen = {};
         (ids || []).forEach(function(id) {
             id = String(id || '').trim();
@@ -95,7 +115,8 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
             seen[id] = true;
             // Read as the user, so an attachment's own ACLs apply as well as its record's.
             var a = new GlideRecordSecure('sys_attachment');
-            if (!/^[0-9a-f]{32}$/.test(id) || !a.get(id) || owners[a.getValue('table_sys_id')] != a.getValue('table_name'))
+            var owner = /^[0-9a-f]{32}$/.test(id) && a.get(id) && owners[a.getValue('table_sys_id')];
+            if (!owner || owner.table != a.getValue('table_name'))
                 throw this._inputError('A chosen file is not attached to this TSANet Case or its linked record.');
             files.push({ attachment: a, name: a.getValue('file_name'), type: a.getValue('content_type') || 'application/octet-stream',
                 fromHost: a.getValue('table_sys_id') != tsanetCase.getUniqueValue() });
@@ -103,6 +124,19 @@ TSANetAttachments.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         if (!files.length)
             throw this._inputError('Choose at least one file.');
         return files;
+    },
+
+    /**
+     * The records whose attachments can be sent: the TSANet Case and its linked record (read as the user).
+     * Each owner's sys_id maps to { table, label }: an attachment must match both sys_id and table.
+     */
+    _owners: function(tsanetCase) {
+        var owners = {};
+        owners[tsanetCase.getUniqueValue()] = { table: this.CASE_TABLE, label: tsanetCase.getValue('number') };
+        var host = tsanetCase.getValue('host_record') && new TSANetHostRecords().linked(tsanetCase.getValue('host_record'), true);
+        if (host)
+            owners[host.getUniqueValue()] = { table: host.getRecordClassName(), label: host.getValue('number') };
+        return owners;
     },
 
     /** The multipart body as base64: the description part, then one "files" part per file. */

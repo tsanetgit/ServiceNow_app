@@ -764,3 +764,127 @@ Record({
     table: 'sys_ux_m2m_action_layout_item',
     data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: closeRequestItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 160, active: true },
 })
+
+// Send file to partner (#73): on a request TSANet takes updates on (the Create note rule), in either
+// direction. Lists the files of the TSANet Case and its linked record (TSANetAttachments.ajaxFiles), asks
+// which to send and a description, then sends them (ajaxSend) and shows one line per file. A refusal before
+// anything reached TSANet (the retry flag) reopens the dialog with the choices kept.
+const sendFilesAction = UiAction({
+    $id: Now.ID['action_tsanet_send_files'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_send_files',
+    name: 'Send file to partner',
+    hint: 'Send files attached here or to the linked case to the partner through TSANet',
+    roles: [userRole],
+    condition: "(current.status == 'ACCEPTED' || current.status == 'INFORMATION') && !current.token.nil()",
+    showInsert: false,
+    showUpdate: true,
+    order: 155,
+    client: { isClient: true },
+    workspace: {
+        isConfigurableWorkspace: true,
+        showFormButtonV2: true,
+        clientScriptV2: `function onClick(g_form) {
+    function call(method, params, done) {
+        try {
+            var ga = new GlideAjax('x_2256809_connect.TSANetAttachments');
+            ga.addParam('sysparm_name', method);
+            ga.addParam('sysparm_case_id', g_form.getUniqueValue());
+            for (var name in params)
+                ga.addParam(name, params[name]);
+            ga.getXMLAnswer(function(answer) {
+                var r = { error: 'No answer from the server. Reload the form to check whether the files reached TSANet.' };
+                if (answer) {
+                    try {
+                        r = JSON.parse(answer);
+                    } catch (e) {
+                        r = { error: 'Unexpected answer from the server: ' + answer };
+                    }
+                }
+                done(r);
+            });
+        } catch (e) {
+            done({ error: 'Could not reach the server: ' + e.message, retry: true });
+        }
+    }
+    function size(bytes) {
+        return bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? Math.round(bytes / 1024) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB';
+    }
+    function open(files, ticked, text, error) {
+        if (error) {
+            g_form.clearMessages();
+            g_form.addErrorMessage(error);
+        }
+        var fields = [{ type: 'textarea', name: 'description', label: 'Description (up to 500 characters)', mandatory: true, value: text }];
+        for (var i = 0; i < files.length; i++)
+            fields.push({ type: 'boolean', name: 'file_' + i, value: !!ticked[files[i].id],
+                label: files[i].name + ' (' + size(files[i].sizeBytes) + ', on ' + files[i].from + ')' });
+        g_modal.showFields({ title: 'Send file to partner', fields: fields, size: 'md' }).then(function(result) {
+            var values = {}, updated = (result && result.updatedFields) || [];
+            for (var j = 0; j < updated.length; j++)
+                values[updated[j].name] = updated[j].value;
+            var typed = values.description || '', chosen = {}, ids = [];
+            for (var k = 0; k < files.length; k++)
+                if (values['file_' + k] === true || values['file_' + k] === 'true') {
+                    chosen[files[k].id] = true;
+                    ids.push(files[k].id);
+                }
+            if (!ids.length)
+                return open(files, chosen, typed, 'Choose at least one file.');
+            call('ajaxSend', { sysparm_attachment_ids: ids.join(','), sysparm_text: typed }, function(r) {
+                if (r.error && r.retry)
+                    return open(files, chosen, typed, r.error);
+                g_form.clearMessages();
+                if (r.error)
+                    return g_form.addErrorMessage(r.error);
+                for (var m = 0; m < r.results.length; m++) {
+                    if (r.results[m].sent)
+                        g_form.addInfoMessage('Sent to the partner: ' + r.results[m].fileName);
+                    else
+                        g_form.addErrorMessage('Not sent: ' + r.results[m].fileName + '. ' + r.results[m].message);
+                }
+            });
+        });
+    }
+    call('ajaxFiles', {}, function(r) {
+        if (r.error)
+            return g_form.addErrorMessage(r.error);
+        if (!r.files.length)
+            return g_form.addInfoMessage('Attach the files to this TSANet Case or its linked case first (paperclip), then send.');
+        open(r.files, {}, '', '');
+    });
+}`,
+    },
+})
+
+const sendFilesItem = Record({
+    $id: Now.ID['form_action_item_tsanet_send_files'],
+    table: 'sys_ux_form_action_layout_item',
+    data: {
+        name: 'Send file to partner',
+        label: 'Send file to partner',
+        table: 'x_2256809_connect_case',
+        item_type: 'action',
+        action: Record({
+            $id: Now.ID['form_action_tsanet_send_files'],
+            table: 'sys_ux_form_action',
+            data: { name: 'Send file to partner', table: 'x_2256809_connect_case', action_type: 'ui_action', ui_action: sendFilesAction, active: true },
+        }),
+        overflow: false,
+        color: 'secondary',
+        order: 155,
+        active: true,
+    },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_send_files'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: caseActionLayout, ux_form_action_layout_item: sendFilesItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 155, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_send_files_sow'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: sendFilesItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 155, active: true },
+})
