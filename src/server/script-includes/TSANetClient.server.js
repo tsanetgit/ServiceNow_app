@@ -100,6 +100,18 @@ TSANetClient.prototype = {
         return this.request('GET', '/v1/note-types') || [];
     },
 
+    /* ---------- Attachments ---------- */
+
+    /**
+     * POST /v1/collaboration-requests/{token}/attachments (v1 forward): the multipart body is the bytes of
+     * a sys_attachment built by TSANetAttachments. summary (description and file names) is what the log
+     * keeps instead of the body. TSANet answers with one result per file.
+     */
+    uploadAttachments: function(token, bodyAttachmentId, boundary, summary) {
+        return this._send('POST', this._path(token, '/attachments'), null, summary, false,
+            { attachmentId: bodyAttachmentId, boundary: boundary }).body || [];
+    },
+
     /* ---------- Partners and forms ---------- */
 
     searchPartners: function(term) {
@@ -126,10 +138,10 @@ TSANetClient.prototype = {
      * one before TSANet answers (no connection, unreachable), and each success that changes
      * something at TSANet. Successful reads aren't logged. The error is rethrown unchanged.
      */
-    _send: function(method, path, query, body, anonymous) {
+    _send: function(method, path, query, body, anonymous, multipart) {
         var started = new Date().getTime();
         try {
-            var result = this._call(method, path, query, body, anonymous);
+            var result = this._call(method, path, query, body, anonymous, multipart);
             if (method != 'GET')
                 this._record(method, path, 'SUCCESS', result.status, '', started, result.body, body, result.text);
             return result;
@@ -182,7 +194,8 @@ TSANetClient.prototype = {
         }
     },
 
-    _call: function(method, path, query, body, anonymous) {
+    // multipart: { attachmentId, boundary } sends that attachment's bytes as a multipart/form-data body.
+    _call: function(method, path, query, body, anonymous, multipart) {
         var conn = this._connection();
 
         var rm = new sn_ws.RESTMessageV2();
@@ -191,13 +204,15 @@ TSANetClient.prototype = {
         rm.setHttpTimeout(this.timeoutMs);
         // RFC 7807 errors with real status codes (see the TSANet Integration Guide).
         rm.setRequestHeader('Accept', 'application/json, application/problem+json');
-        rm.setRequestHeader('Content-Type', 'application/json');
+        rm.setRequestHeader('Content-Type', multipart ? 'multipart/form-data; boundary=' + multipart.boundary : 'application/json');
         if (!anonymous) {
             rm.setAuthenticationProfile('oauth2', conn.oauthProfile);
             // The platform keeps the client-credentials token against the credential, not the user.
             rm.setRequestorProfile('oauth_2_0_credentials', conn.credential);
         }
-        if (body)
+        if (multipart)
+            rm.setRequestBodyFromAttachment(multipart.attachmentId);
+        else if (body)
             rm.setRequestBody(JSON.stringify(body));
 
         var started = new Date().getTime();
