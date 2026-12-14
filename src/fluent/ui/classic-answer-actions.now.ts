@@ -80,11 +80,14 @@ UiPage({
     ga.getXMLAnswer(function(answer) {
         var result;
         try {
-            result = JSON.parse(answer);
+            // JSON.parse(null) is null, which counts as no answer below.
+            result = JSON.parse(answer) || null;
         } catch (e) {
-            // No answer means the call never got through, not success.
-            result = { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Your answer may not have reached TSANet; reload the form to check its status.' };
+            result = null;
         }
+        // No answer means the call never got through, not success.
+        if (!result)
+            result = { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Your answer may not have reached TSANet; reload the form to check its status.' };
         GlideModal.get().destroy();
         // A server error closes the dialog, as in the workspace: TSANet may already have the answer
         // (stored later by the sync), so the dialog never offers a second send.
