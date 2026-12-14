@@ -83,6 +83,10 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'aecb84bfd08c4dbdb8feb8e2f9ca1301'
                     }
+                    acl_page_reject_dialog_read: {
+                        table: 'sys_security_acl'
+                        id: 'f26fbf461e254ac1b5c1167077f14bc0'
+                    }
                     acl_page_send_files_dialog_read: {
                         table: 'sys_security_acl'
                         id: '125ac1063a71437aab6b22955a461065'
@@ -2362,6 +2366,13 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_webhook'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_page'
+                        id: '377c1c5789bd4a69bcc5ce3a7a24220a'
+                        key: {
+                            endpoint: 'x_2256809_connect_reject_dialog.do'
                         }
                     },
                     {
@@ -8104,6 +8115,19 @@ declare global {
                             }
                             element: '.split'
                             position: '5'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'fab904b3ebe84ffd9bbbb0f1ea0f5b21'
+                        key: {
+                            sys_security_acl: 'f26fbf461e254ac1b5c1167077f14bc0'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {

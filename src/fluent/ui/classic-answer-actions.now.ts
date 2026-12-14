@@ -42,17 +42,30 @@ UiAction({
     form: { showContextMenu: true },
     client: { isClient: true, onClick: 'x2256809ClassicReject()' },
     script: `function x2256809ClassicReject() {
-    var dialog = new GlideModal('x2256809_reject', false, 'modal-md');
+    var dialog = new GlideModal('x_2256809_connect_reject_dialog', false, 'modal-md');
     dialog.setTitle('Reject TSANet Case');
-    dialog.renderWithContent('<label for="x2256809_reason">Reason</label>' +
-        '<textarea id="x2256809_reason" class="form-control" rows="4"></textarea>' +
-        '<div id="x2256809_reject_error" class="text-danger" style="margin-top:8px"></div>' +
-        '<div style="text-align:right;margin-top:12px">' +
-        '<button type="button" class="btn btn-default" onclick="GlideModal.get().destroy()">Cancel</button> ' +
-        '<button type="button" id="x2256809_reject_ok" class="btn btn-primary" onclick="x2256809RejectOk()">OK</button></div>');
-}
+    dialog.render();
+}`,
+})
 
-function x2256809RejectOk() {
+// The classic Reject dialog (#77): a UI page like the Accept dialog's, because the instance sanitizes HTML
+// handed to GlideModal.renderWithContent and its buttons' handlers didn't run. It opens on top of the
+// TSANet Case form, so it reads the record from g_form.
+UiPage({
+    $id: Now.ID['page_classic_reject_dialog'],
+    endpoint: 'x_2256809_connect_reject_dialog.do',
+    description: 'Classic Reject dialog for an inbound TSANet Case (#77).',
+    html: `<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+    <label for="x2256809_reason">Reason</label>
+    <textarea id="x2256809_reason" class="form-control" rows="4"></textarea>
+    <div id="x2256809_reject_error" class="text-danger" style="margin-top:8px"></div>
+    <div style="text-align:right;margin-top:12px">
+        <button type="button" class="btn btn-default" onclick="GlideModal.get().destroy()">Cancel</button>
+        <button type="button" id="x2256809_reject_ok" class="btn btn-primary" onclick="x2256809RejectOk()">OK</button>
+    </div>
+</j:jelly>`,
+    clientScript: `function x2256809RejectOk() {
     var reason = (gel('x2256809_reason').value || '').trim();
     var error = gel('x2256809_reject_error');
     if (!reason) {
@@ -82,6 +95,15 @@ function x2256809RejectOk() {
         location.reload();
     });
 }`,
+})
+
+// The Reject dialog page is for the same users as the right-click item that opens it, like Accept's.
+Acl({
+    $id: Now.ID['acl_page_reject_dialog_read'],
+    type: 'ui_page',
+    name: 'x_2256809_connect_reject_dialog',
+    operation: 'read',
+    roles: [userRole],
 })
 
 // The classic Accept dialog: existing or new case, the case picker (filled in with the case the
