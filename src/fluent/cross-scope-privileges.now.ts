@@ -38,6 +38,17 @@ CrossScopePrivilege({
     status: 'allowed',
 })
 
+// Create TSANet Case from a Case Task (#79): the task is read as the agent to find its parent case
+// (TSANetCreateCase._parentCase). Same Customer Service scope as the case.
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_customerservice_task_read'],
+    targetName: 'sn_customerservice_task',
+    targetScope: '51d811fad7223100b7490ee60e61034f',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
 // Incidents as host records (#50): read for the pickers, checks and the sync, write for the work-note copy.
 CrossScopePrivilege({
     $id: Now.ID['csp_table_incident_read'],

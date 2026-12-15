@@ -167,6 +167,10 @@ declare global {
                         table: 'sys_ui_action'
                         id: '0d877c24b9244394ad09ec04f4d5fe7b'
                     }
+                    action_classic_create_from_task: {
+                        table: 'sys_ui_action'
+                        id: 'd58a2506a52348e98e856b719e67f6a3'
+                    }
                     action_classic_create_tsanet_case: {
                         table: 'sys_ui_action'
                         id: 'f362dfa93b2a4f8abdc64202183569e3'
@@ -186,6 +190,10 @@ declare global {
                     action_create_tsanet_case: {
                         table: 'sys_ui_action'
                         id: '422d2538bf3d4e7e88acdd8184ef8959'
+                    }
+                    action_create_tsanet_case_from_task: {
+                        table: 'sys_ui_action'
+                        id: '19741f2465ac428dbc18784f13903838'
                     }
                     action_note_send: {
                         table: 'sysevent_script_action'
@@ -432,6 +440,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: '250a1d3ae62141bbb38286fac3376f4a'
                     }
+                    csp_table_customerservice_task_read: {
+                        table: 'sys_scope_privilege'
+                        id: '79c116711fc44ad488f19c04804b5a08'
+                    }
                     csp_table_http_connection_read: {
                         table: 'sys_scope_privilege'
                         id: '5371b2d99d9a4f1b9a4db8aad9fdc068'
@@ -468,6 +480,10 @@ declare global {
                         table: 'sys_ux_form_action_layout_item'
                         id: '20f4f4a107764e72a343d432df499f41'
                     }
+                    form_action_item_create_tsanet_case_from_task: {
+                        table: 'sys_ux_form_action_layout_item'
+                        id: '171da3b91acb4d5a84d9a037e7672517'
+                    }
                     form_action_item_link_case: {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: '017d8d3564a6499bb0dd266fb6a146f6'
@@ -479,6 +495,10 @@ declare global {
                     form_action_item_link_sow_incident_tsanet_request: {
                         table: 'sys_ux_m2m_action_layout_item'
                         id: '4cb6a5118ae4461d98fdafa072b3c646'
+                    }
+                    form_action_item_link_task_actions: {
+                        table: 'sys_ux_m2m_action_layout_item'
+                        id: '8719f8574ac041b4b993f334d9803743'
                     }
                     form_action_item_link_tsanet_accept: {
                         table: 'sys_ux_m2m_action_layout_item'
@@ -2175,6 +2195,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ux_form_action'
+                        id: '2dc093885ce445a4a53cec5431767b14'
+                        key: {
+                            ui_action: '19741f2465ac428dbc18784f13903838'
+                        }
+                    },
+                    {
                         table: 'sys_ui_list_element'
                         id: '2e8c659a231f4fa4b0ce9319d316cc82'
                         key: {
@@ -2812,6 +2839,19 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_case'
                             element: 'document_id'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: '489e31e2f58e4cf896d1546efc9c367e'
+                        key: {
+                            sys_ui_action: 'd58a2506a52348e98e856b719e67f6a3'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {
@@ -5273,6 +5313,19 @@ declare global {
                             value: 'INBOUND'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_action_role'
+                        id: 'a208686a0e9c4098a8d1b0d504d8ee66'
+                        key: {
+                            sys_ui_action: '19741f2465ac428dbc18784f13903838'
+                            sys_user_role: {
+                                id: '13c64c9ef7b54505a80e6f46530c6f51'
+                                key: {
+                                    name: 'x_2256809_connect.user'
+                                }
+                            }
                         }
                     },
                     {

@@ -2,6 +2,7 @@ import { UiAction } from '@servicenow/sdk/core'
 import { userRole } from '../roles.now'
 import { CASE_CREATE_CONDITION } from './create-tsanet-case-action.now'
 import { INCIDENT_CREATE_CONDITION } from './sow-incident-action.now'
+import { CASE_TASK_CREATE_CONDITION } from './case-task-create-action.now'
 
 // The classic UI's way to start a TSANet request (#65): an item in the right-click menu of the classic
 // case and incident forms, opening the same Create TSANet Case page in a classic dialog. They are
@@ -47,6 +48,28 @@ UiAction({
     script: `function x2256809TsanetRequest() {
     var dialog = new GlideModal('x_2256809_create_case', false, 'modal-lg');
     dialog.setTitle('Create TSANet Request');
+    dialog.renderWithContent('<iframe src="/x_2256809_connect_create_case.do?sysparm_case=' + g_form.getUniqueValue() +
+        '" style="width:100%;height:36rem;border:0"></iframe>');
+}`,
+})
+
+// The same on a classic Case Task form (#79): the page uses the task's parent case.
+UiAction({
+    $id: Now.ID['action_classic_create_from_task'],
+    table: 'sn_customerservice_task',
+    actionName: 'x_2256809_connect_classic_from_task',
+    name: 'Create TSANet Case',
+    hint: "Start a TSANet collaboration with a partner for this task's case",
+    roles: [userRole],
+    condition: CASE_TASK_CREATE_CONDITION,
+    showInsert: false,
+    showUpdate: true,
+    order: 900,
+    form: { showContextMenu: true },
+    client: { isClient: true, onClick: 'x2256809CreateFromTask()' },
+    script: `function x2256809CreateFromTask() {
+    var dialog = new GlideModal('x_2256809_create_case', false, 'modal-lg');
+    dialog.setTitle('Create TSANet Case');
     dialog.renderWithContent('<iframe src="/x_2256809_connect_create_case.do?sysparm_case=' + g_form.getUniqueValue() +
         '" style="width:100%;height:36rem;border:0"></iframe>');
 }`,
