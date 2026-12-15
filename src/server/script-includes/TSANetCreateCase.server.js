@@ -169,13 +169,24 @@ TSANetCreateCase.prototype = {
         return gr.hasNext();
     },
 
-    /** The case or incident (an allowed host record), read as the signed-in user, so an agent can only start from one they can see. */
+    /**
+     * The case or incident (an allowed host record), read as the signed-in user, so an agent can only start from one they can see.
+     * Started from a Case Task (#79), it is the task's parent case: the request lives on the case, not the task.
+     */
     _hostCase: function(sysId) {
         var hosts = new TSANetHostRecords();
-        var gr = hosts.read(sysId, true);
+        var gr = hosts.read(sysId, true) || hosts.read(this._parentCase(sysId), true);
         if (!gr)
             throw this._inputError('The ' + hosts.label() + ' could not be read.');
         return gr;
+    },
+
+    /** The parent case of a Case Task the signed-in user can read; empty when there is none (or no Case Task table). */
+    _parentCase: function(sysId) {
+        var task = new GlideRecordSecure('sn_customerservice_task');
+        if (!/^[0-9a-f]{32}$/.test(String(sysId || '')) || !task.isValid() || !task.get(sysId))
+            return '';
+        return task.getValue('parent_case') || '';
     },
 
     /** Stores TSANet's answer as the outbound TSANet Case, through the store the sync uses too. */
