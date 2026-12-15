@@ -440,6 +440,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: '250a1d3ae62141bbb38286fac3376f4a'
                     }
+                    csp_table_customerservice_task_read: {
+                        table: 'sys_scope_privilege'
+                        id: '79c116711fc44ad488f19c04804b5a08'
+                    }
                     csp_table_http_connection_read: {
                         table: 'sys_scope_privilege'
                         id: '5371b2d99d9a4f1b9a4db8aad9fdc068'
