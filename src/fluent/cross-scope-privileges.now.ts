@@ -49,6 +49,25 @@ CrossScopePrivilege({
     status: 'allowed',
 })
 
+// The group told about new inbound requests (#81), found by its name, and its members (TSANetSync._notifyInbound).
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_user_group_read'],
+    targetName: 'sys_user_group',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_user_grmember_read'],
+    targetName: 'sys_user_grmember',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
 // Incidents as host records (#50): read for the pickers, checks and the sync, write for the work-note copy.
 CrossScopePrivilege({
     $id: Now.ID['csp_table_incident_read'],

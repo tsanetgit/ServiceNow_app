@@ -50,6 +50,27 @@ const notesToWorkNotes = Property({
     roles: { read: [userRole], write: [adminRole] },
 })
 
+const notifyInboundGroup = Property({
+    $id: Now.ID['prop_notify_inbound_group'],
+    name: 'x_2256809_connect.notify.inbound_group',
+    type: 'string',
+    value: '',
+    description:
+        'Group to notify about new inbound requests. Name of the group that gets an email and a bell message for each new request from a partner; empty notifies nobody',
+    roles: { read: [userRole], write: [adminRole] },
+})
+
+const notifyOpenIn = Property({
+    $id: Now.ID['prop_notify_open_in'],
+    name: 'x_2256809_connect.notify.open_in',
+    type: 'choicelist',
+    // The values are the workspace routes under /now/, as in tsanet-case-classic-pointer.now.ts.
+    choices: ['CSM workspace=cwf/agent', 'Service Operations Workspace=sow', 'Classic form=classic'],
+    value: 'cwf/agent',
+    description: 'Open notifications in. Where the TSANet Case opens from a bell message or an email',
+    roles: { read: [userRole], write: [adminRole] },
+})
+
 const lookbackDays = Property({
     $id: Now.ID['prop_sync_lookback_days'],
     name: 'x_2256809_connect.sync.lookback_days',
@@ -123,6 +144,16 @@ Record({
     $id: Now.ID['setup_notes_to_work_notes'],
     table: 'sys_properties_category_m2m',
     data: { category: setupCategory, property: notesToWorkNotes, order: 60 },
+})
+Record({
+    $id: Now.ID['setup_notify_inbound_group'],
+    table: 'sys_properties_category_m2m',
+    data: { category: setupCategory, property: notifyInboundGroup, order: 65 },
+})
+Record({
+    $id: Now.ID['setup_notify_open_in'],
+    table: 'sys_properties_category_m2m',
+    data: { category: setupCategory, property: notifyOpenIn, order: 67 },
 })
 Record({
     $id: Now.ID['setup_sync_lookback_days'],
