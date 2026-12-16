@@ -68,6 +68,16 @@ CrossScopePrivilege({
     status: 'allowed',
 })
 
+// The link in the notification email (#81), written by its mail script (x_2256809_connect_case_link).
+CrossScopePrivilege({
+    $id: Now.ID['csp_template_printer_print'],
+    targetName: 'TemplatePrinter.print',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
 // Incidents as host records (#50): read for the pickers, checks and the sync, write for the work-note copy.
 CrossScopePrivilege({
     $id: Now.ID['csp_table_incident_read'],

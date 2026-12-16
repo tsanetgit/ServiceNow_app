@@ -480,6 +480,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'ae65123dba1a48ebb2ec2587f03dbfdc'
                     }
+                    csp_template_printer_print: {
+                        table: 'sys_scope_privilege'
+                        id: 'e043a81aa46844faaee7d79b1f6040c4'
+                    }
                     email_case_inbound: {
                         table: 'sysevent_email_action'
                         id: 'da6896beeb944f6a986d2f1dc67c9340'
