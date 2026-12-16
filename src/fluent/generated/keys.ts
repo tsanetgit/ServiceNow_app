@@ -247,6 +247,14 @@ declare global {
                         table: 'sys_ui_action'
                         id: '56b07153250244c8ad6f2a15b72e2071'
                     }
+                    bell_case_inbound: {
+                        table: 'sys_notification'
+                        id: '880fd1e3db0e4d3bb88d66ebb1bb5c0b'
+                    }
+                    bell_case_inbound_content: {
+                        table: 'sys_notification_next_experience_content'
+                        id: 'b9aed55b1d2449398d1ff6e832cc2ca1'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '4487cc33ad644a75860d83db24a15e35'
@@ -464,6 +472,26 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: '2644aa90b6a5478a8739788cf1b1a4e8'
                     }
+                    csp_table_user_grmember_read: {
+                        table: 'sys_scope_privilege'
+                        id: '98828fb8207949c592760465a7923c05'
+                    }
+                    csp_table_user_group_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'ae65123dba1a48ebb2ec2587f03dbfdc'
+                    }
+                    csp_template_printer_print: {
+                        table: 'sys_scope_privilege'
+                        id: 'e043a81aa46844faaee7d79b1f6040c4'
+                    }
+                    email_case_inbound: {
+                        table: 'sysevent_email_action'
+                        id: 'da6896beeb944f6a986d2f1dc67c9340'
+                    }
+                    event_case_inbound: {
+                        table: 'sysevent_register'
+                        id: '503435f2955d43f58034657dc9407163'
+                    }
                     event_case_update: {
                         table: 'sysevent_register'
                         id: '1fdb7875c9a44f3f910b3ad09f8f0574'
@@ -641,6 +669,15 @@ declare global {
                         table: 'sys_auto_flush'
                         id: '6ca4c37106f744b1a05a796156ebed41'
                     }
+                    mail_script_bell_target: {
+                        table: 'sys_script_email'
+                        id: '4a31823f8fc746538c61842117863189'
+                        deleted: true
+                    }
+                    mail_script_case_link: {
+                        table: 'sys_script_email'
+                        id: '4b1b84f6e6be4f80b2b2a7211c417d7a'
+                    }
                     module_cases_all: {
                         table: 'sys_app_module'
                         id: '7193a88d530c491f80fe302df20d1933'
@@ -717,6 +754,14 @@ declare global {
                     prop_notes_to_work_notes: {
                         table: 'sys_properties'
                         id: '5fac477cde6e451dab004e882d7a0e80'
+                    }
+                    prop_notify_inbound_group: {
+                        table: 'sys_properties'
+                        id: '43ad839400eb4fcfa5542b714190be92'
+                    }
+                    prop_notify_open_in: {
+                        table: 'sys_properties'
+                        id: '0a9877ce61f0413880f9a55216d61e57'
                     }
                     prop_sync_last_success: {
                         table: 'sys_properties'
@@ -818,6 +863,14 @@ declare global {
                     setup_notes_to_work_notes: {
                         table: 'sys_properties_category_m2m'
                         id: '46c9ae5298e64614b35e9b18e36dea16'
+                    }
+                    setup_notify_inbound_group: {
+                        table: 'sys_properties_category_m2m'
+                        id: '2239b617e16a4fd08597a4202cab53af'
+                    }
+                    setup_notify_open_in: {
+                        table: 'sys_properties_category_m2m'
+                        id: '70a8bf8ba0f441a6af26111dae5fb060'
                     }
                     setup_sync_lookback_days: {
                         table: 'sys_properties_category_m2m'
@@ -2385,6 +2438,14 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_note'
                             element: 'creator_email'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '3734a18950e740a3b8e8da2253cc6910'
+                        key: {
+                            name: 'x_2256809_connect_case'
+                            element: 'open_path'
                         }
                     },
                     {
@@ -7395,6 +7456,15 @@ declare global {
                         key: {
                             name: 'x_2256809_connect_response'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'e4f41eb2f0e24d07b36e7c9a27cd61b5'
+                        key: {
+                            name: 'x_2256809_connect_case'
+                            element: 'open_path'
+                            language: 'en'
                         }
                     },
                     {

@@ -12,6 +12,8 @@ var TSANetSync = Class.create();
 TSANetSync.prototype = {
     SCOPE: 'x_2256809_connect',
     LAST_SUCCESS: 'sync.last_success',
+    // Registered in tsanet-inbound-event.now.ts.
+    INBOUND_EVENT: 'x_2256809_connect.case.inbound',
 
     initialize: function(client, store) {
         this.client = client || new TSANetClient();
@@ -42,11 +44,13 @@ TSANetSync.prototype = {
 
         // The poll logs a bad entry in the host tables setting, once per run.
         var hosts = new TSANetHostRecords(true);
+        // The first sync brings in requests from before the app was set up, so it notifies nobody.
+        var quiet = !this._prop(this.LAST_SUCCESS, '');
         var counts = { read: requests.length, inserted: 0, updated: 0, unchanged: 0, failed: 0 };
         requests.forEach(function(request) {
             // One bad request is skipped; the rest of the run goes on.
             try {
-                var stored = this.storeOne(request, hosts);
+                var stored = this.storeOne(request, hosts, quiet);
                 counts[stored.inserted ? 'inserted' : stored.updated ? 'updated' : 'unchanged']++;
             } catch (e) {
                 counts.failed++;
@@ -68,10 +72,11 @@ TSANetSync.prototype = {
 
     /**
      * Stores one request from TSANet (the poll's list, or a webhook's fetch), linked to its case by case
-     * number in the allowed host tables (hosts, a TSANetHostRecords; a new one when not given). Returns TSANetCaseStore.upsert's result; throws
+     * number in the allowed host tables (hosts, a TSANetHostRecords; a new one when not given). A new inbound request
+     * notifies the chosen group, unless quiet. Returns TSANetCaseStore.upsert's result; throws
      * when the request can't be stored completely.
      */
-    storeOne: function(request, hosts) {
+    storeOne: function(request, hosts, quiet) {
         if (hosts === undefined)
             hosts = new TSANetHostRecords();
         // The token is what makes a request one record; without it the request can't be stored safely.
@@ -80,10 +85,65 @@ TSANetSync.prototype = {
         var stored = this.store.upsert(request, this._hostFor(request, hosts));
         if (!stored)
             throw new Error('The request could not be stored');
+        // Before the throw below: on the next run the request is no longer new.
+        if (stored.inserted && !quiet)
+            this._notifyInbound(stored.sysId);
         // A failure, so the poll's window doesn't move and its next run stores the rest.
         if (stored.childFailed)
             throw new Error('Not all of the request\'s notes and responses could be stored');
         return stored;
+    },
+
+    /**
+     * Queues the event that tells the group in notify.inbound_group about a new request, if it is inbound
+     * and still open. Never throws: the request is stored, and a notification must not make that fail.
+     */
+    _notifyInbound: function(caseSysId) {
+        try {
+            var name = String(this._prop('notify.inbound_group', '')).trim();
+            var gr = new GlideRecord('x_2256809_connect_case');
+            if (!name || !gr.get(caseSysId) || gr.getValue('direction') != 'INBOUND' || gr.getValue('status') != 'OPEN')
+                return;
+            var group = new GlideRecord('sys_user_group');
+            group.addActiveQuery();
+            group.addQuery('name', name);
+            group.setLimit(1);
+            group.query();
+            if (!group.next()) {
+                gs.error('[TSANet] Nobody was notified about ' + gr.getValue('number') + ': no active group is named "' + name + '" (x_2256809_connect.notify.inbound_group)');
+                return;
+            }
+            gr.setValue('open_path', this._openPath(caseSysId));
+            gr.update();
+            // The email takes the group (parm1). A bell message reaches only users, so it takes the members
+            // (parm2), at most 100 an event, which fits the parameter's 4000 characters; more events carry the
+            // rest, without the group, so the email still goes out once.
+            var members = this._members(group.getUniqueValue());
+            for (var i = 0; i == 0 || i < members.length; i += 100)
+                gs.eventQueue(this.INBOUND_EVENT, gr, i == 0 ? group.getUniqueValue() : '', members.slice(i, i + 100).join(','));
+        } catch (e) {
+            gs.error('[TSANet] Could not notify about a new request: ' + e.message);
+        }
+    },
+
+    /** Where notifications open the request, from notify.open_in: a workspace route, or the classic form. */
+    _openPath: function(caseSysId) {
+        var route = this._prop('notify.open_in', 'cwf/agent');
+        if (route == 'classic')
+            return 'x_2256809_connect_case.do?sys_id=' + caseSysId;
+        return 'now/' + (route == 'sow' ? 'sow' : 'cwf/agent') + '/record/x_2256809_connect_case/' + caseSysId;
+    },
+
+    /** The sys_ids of the group's active members. */
+    _members: function(groupSysId) {
+        var ids = [];
+        var member = new GlideRecord('sys_user_grmember');
+        member.addQuery('group', groupSysId);
+        member.addQuery('user.active', true);
+        member.query();
+        while (member.next())
+            ids.push(member.getValue('user'));
+        return ids;
     },
 
     /** updatedAfter for this run, as the API wants it: YYYY-MM-DDTHH:MM:SSZ in UTC. */
