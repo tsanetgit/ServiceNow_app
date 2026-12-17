@@ -70,10 +70,13 @@ const acceptAction = UiAction({
     ga.getXMLAnswer(function(answer) {
         var form;
         try {
-            form = JSON.parse(answer);
+            // JSON.parse(null) is null, which counts as no answer below.
+            form = JSON.parse(answer) || null;
         } catch (e) {
-            form = { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Reload the form and try again.' };
+            form = null;
         }
+        if (!form)
+            form = { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Reload the form and try again.' };
         if (form.error) {
             g_form.addErrorMessage(form.error);
             return;
