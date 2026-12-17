@@ -129,8 +129,8 @@ UiPage({
         <label id="x2256809_host_label" style="margin-top:8px">Existing case</label>
         <g:ui_reference name="x2256809_host_record" id="x2256809_host_record" table="task" query="\${jvar_qualifier}" />
     </div>
-    <label for="x2256809_next_steps" style="margin-top:8px">Next steps</label>
-    <textarea id="x2256809_next_steps" class="form-control" rows="4"></textarea>
+    <label for="x2256809_next_steps" style="margin-top:8px"><span class="text-danger" aria-hidden="true">* </span>Next steps</label>
+    <textarea id="x2256809_next_steps" class="form-control" rows="4" aria-required="true"></textarea>
     <div id="x2256809_accept_error" class="text-danger" style="margin-top:8px"></div>
     <div style="text-align:right;margin-top:12px">
         <button type="button" class="btn btn-default" onclick="GlideModal.get().destroy()">Cancel</button>
@@ -139,13 +139,16 @@ UiPage({
 </j:jelly>`,
     clientScript: `var x2256809Linked = false;
 
-function x2256809AcceptParse(answer) {
+function x2256809AcceptParse(answer, noAnswer) {
+    var result;
     try {
-        return JSON.parse(answer);
+        // JSON.parse(null) is null, which counts as no answer below.
+        result = JSON.parse(answer) || null;
     } catch (e) {
-        // No answer means the call never got through, not success.
-        return { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. Your answer may not have reached TSANet; reload the form to check its status.' };
+        result = null;
     }
+    // No answer means the call never got through, not success.
+    return result || { error: answer ? 'Unexpected answer from the server: ' + answer : 'No answer from the server. ' + noAnswer };
 }
 
 (function() {
@@ -153,7 +156,7 @@ function x2256809AcceptParse(answer) {
     ga.addParam('sysparm_name', 'ajaxAcceptForm');
     ga.addParam('sysparm_case_id', g_form.getUniqueValue());
     ga.getXMLAnswer(function(answer) {
-        var form = x2256809AcceptParse(answer);
+        var form = x2256809AcceptParse(answer, 'Close this dialog, reload the form and try again.');
         if (form.error) {
             gel('x2256809_accept_error').innerText = form.error;
             return;
@@ -192,7 +195,7 @@ function x2256809AcceptOk() {
     ga.addParam('sysparm_host_id', host);
     ga.addParam('sysparm_next_steps', nextSteps);
     ga.getXMLAnswer(function(answer) {
-        var result = x2256809AcceptParse(answer);
+        var result = x2256809AcceptParse(answer, 'Your answer may not have reached TSANet; reload the form to check its status.');
         GlideModal.get().destroy();
         // A server error closes the dialog, as in the workspace: TSANet may already have the answer
         // (stored later by the sync), so the dialog never offers a second send.
