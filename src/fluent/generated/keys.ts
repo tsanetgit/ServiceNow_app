@@ -299,6 +299,18 @@ declare global {
                         table: 'sys_ui_related_list'
                         id: '88fa7d2d9ff946d3b78b790e4f28bf83'
                     }
+                    classic_case_default_related_list_tsanet: {
+                        table: 'sys_ui_related_list_entry'
+                        id: '556b25050d224d48a6bc443353eeb234'
+                    }
+                    classic_case_related_list_tsanet: {
+                        table: 'sys_ui_related_list_entry'
+                        id: 'e2db3193286748de958e221601a860b3'
+                    }
+                    classic_incident_related_list_tsanet: {
+                        table: 'sys_ui_related_list_entry'
+                        id: 'c993ff47d0e349b891ddeb42facd1826'
+                    }
                     cs_case_tsanet_pointer: {
                         table: 'sys_script_client'
                         id: '336a9446d8e04e93a4a231f6c841c1d1'

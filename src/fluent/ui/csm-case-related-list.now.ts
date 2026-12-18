@@ -16,3 +16,28 @@ Record({
         related_list: 'x_2256809_connect_case.host_record',
     },
 })
+
+// The same list on the classic case form (#86), in the Case view and the default view. Both lists belong
+// to the Customer Service plugin, so again only our own entries are added.
+const CLASSIC_CASE_RELATED_LIST = '0656f47b4fb81110ec9d07905e72e006'
+const CLASSIC_CASE_DEFAULT_RELATED_LIST = '474d2731c312310015519f2974d3aeae'
+
+Record({
+    $id: Now.ID['classic_case_related_list_tsanet'],
+    table: 'sys_ui_related_list_entry',
+    data: {
+        list_id: CLASSIC_CASE_RELATED_LIST,
+        position: 16,
+        related_list: 'x_2256809_connect_case.host_record',
+    },
+})
+
+Record({
+    $id: Now.ID['classic_case_default_related_list_tsanet'],
+    table: 'sys_ui_related_list_entry',
+    data: {
+        list_id: CLASSIC_CASE_DEFAULT_RELATED_LIST,
+        position: 2,
+        related_list: 'x_2256809_connect_case.host_record',
+    },
+})

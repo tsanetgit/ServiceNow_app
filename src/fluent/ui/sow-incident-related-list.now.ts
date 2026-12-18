@@ -50,3 +50,17 @@ Record({
         related_list: TSANET_REQUEST_RELATED_LIST,
     },
 })
+
+// The same list on the classic incident form (#86), in its default view. That list belongs to the
+// Incident Management plugin, so again only our own entry is added.
+const CLASSIC_INCIDENT_RELATED_LIST = 'b88be7db53453010ae50ddeeff7b12fe'
+
+Record({
+    $id: Now.ID['classic_incident_related_list_tsanet'],
+    table: 'sys_ui_related_list_entry',
+    data: {
+        list_id: CLASSIC_INCIDENT_RELATED_LIST,
+        position: 7,
+        related_list: TSANET_REQUEST_RELATED_LIST,
+    },
+})
