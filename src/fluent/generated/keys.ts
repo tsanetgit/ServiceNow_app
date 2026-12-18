@@ -319,6 +319,18 @@ declare global {
                         table: 'sys_ui_related_list_entry'
                         id: '2e1cdbbe81c045f7a37b313698f1b0c3'
                     }
+                    csp_attachment_delete: {
+                        table: 'sys_scope_privilege'
+                        id: '6fbff9190aa94a8a9f58efc5b757cfb3'
+                    }
+                    csp_attachment_get_content_base64: {
+                        table: 'sys_scope_privilege'
+                        id: '56b908bfcf9745f6bedb8b65c9bbeb52'
+                    }
+                    csp_attachment_write_base64: {
+                        table: 'sys_scope_privilege'
+                        id: 'dc44175ea97d4fa2a44b6a04c8043ac3'
+                    }
                     csp_connection_info_get: {
                         table: 'sys_scope_privilege'
                         id: 'bc494caae862474baac221df031aecf4'
@@ -344,9 +356,17 @@ declare global {
                         id: '6050304ed46b4dc2bfd0e6f9c5d36074'
                         deleted: true
                     }
+                    csp_glide_event_management: {
+                        table: 'sys_scope_privilege'
+                        id: 'd59f4abc8d834df98a08244e6ed7f730'
+                    }
                     csp_glide_properties: {
                         table: 'sys_scope_privilege'
                         id: 'a5e7c90afb4f484facc897552688d7d0'
+                    }
+                    csp_glide_record_delete: {
+                        table: 'sys_scope_privilege'
+                        id: '70ce837701b84dd2bb72eaa65a8285c7'
                     }
                     csp_glide_record_insert: {
                         table: 'sys_scope_privilege'
@@ -363,6 +383,18 @@ declare global {
                     csp_glide_record_update: {
                         table: 'sys_scope_privilege'
                         id: 'ff972da503ab490f9141fd185c3844f3'
+                    }
+                    csp_glide_record_update_multiple: {
+                        table: 'sys_scope_privilege'
+                        id: '2b376d6d61e648508b4d9ed327606382'
+                    }
+                    csp_glide_string_utilities: {
+                        table: 'sys_scope_privilege'
+                        id: 'b28c85687df744fdab724526892d62f9'
+                    }
+                    csp_glide_user_roles: {
+                        table: 'sys_scope_privilege'
+                        id: '7b03edb4ccb344fda7e59fc46273acf2'
                     }
                     csp_rest_api_request: {
                         table: 'sys_scope_privilege'
@@ -412,6 +444,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'f21b1e6d147b41aab55a79fc62c6f30f'
                     }
+                    csp_rest_set_request_body_from_attachment: {
+                        table: 'sys_scope_privilege'
+                        id: '03653c96ed5b424e9639c76b1d29d03e'
+                    }
                     csp_rest_set_request_header: {
                         table: 'sys_scope_privilege'
                         id: 'b24d68f7456742e2a9d46b46eb48c70b'
@@ -419,6 +455,10 @@ declare global {
                     csp_rest_set_requestor_profile: {
                         table: 'sys_scope_privilege'
                         id: 'f6119b2d353a47adb506fcac82f8b7bf'
+                    }
+                    csp_scoped_glide_element: {
+                        table: 'sys_scope_privilege'
+                        id: 'bdcbe7a46dc2464cb4025cd3ccef4598'
                     }
                     csp_service_error_set_message: {
                         table: 'sys_scope_privilege'
@@ -435,6 +475,18 @@ declare global {
                     csp_service_result_set_status: {
                         table: 'sys_scope_privilege'
                         id: 'be66a435e22a4fdb958527e79c622eca'
+                    }
+                    csp_table_core_company_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'f603542bfbc84a65885bd7a210a221f4'
+                    }
+                    csp_table_customer_account_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'e44dda0709094056b9e894ca050c902e'
+                    }
+                    csp_table_customer_contact_read: {
+                        table: 'sys_scope_privilege'
+                        id: '6298ad4a8a794366996ba38c4a6c5bec'
                     }
                     csp_table_customerservice_case_create: {
                         table: 'sys_scope_privilege'
@@ -467,6 +519,10 @@ declare global {
                     csp_table_oauth_credentials_read: {
                         table: 'sys_scope_privilege'
                         id: '30e1bbf6529e4be3ad293d5c69b632bc'
+                    }
+                    csp_table_sys_attachment_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'e8eab4a6b93346209d64a99e4e654dac'
                     }
                     csp_table_sys_user_read: {
                         table: 'sys_scope_privilege'

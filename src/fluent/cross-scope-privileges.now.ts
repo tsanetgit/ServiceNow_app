@@ -332,3 +332,136 @@ CrossScopePrivilege({
     operation: 'execute',
     status: 'allowed',
 })
+
+// Send file to partner (#73): the files on the TSANet Case, and the temporary upload built from them (TSANetAttachments).
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_sys_attachment_read'],
+    targetName: 'sys_attachment',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_attachment_get_content_base64'],
+    targetName: 'GlideSysAttachment.getContentBase64',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_attachment_write_base64'],
+    targetName: 'GlideSysAttachment.writeBase64',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_attachment_delete'],
+    targetName: 'GlideSysAttachment.deleteAttachment',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_rest_set_request_body_from_attachment'],
+    targetName: 'ScriptableRESTMessageClient.setRequestBodyFromAttachment',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+// Claiming a record so only one run handles it, and removing a note's duplicate (TSANetCaseStore, TSANetNotes).
+CrossScopePrivilege({
+    $id: Now.ID['csp_glide_record_update_multiple'],
+    targetName: 'GlideRecord.updateMultiple',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_glide_record_delete'],
+    targetName: 'GlideRecord.deleteRecord',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+// gs.eventQueue: notes, owner updates, webhook deliveries and notifications run in the background.
+CrossScopePrivilege({
+    $id: Now.ID['csp_glide_event_management'],
+    targetName: 'Glide API: event management',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+// gs.generateGUID: the claims above and the upload's boundary.
+CrossScopePrivilege({
+    $id: Now.ID['csp_glide_string_utilities'],
+    targetName: 'Glide API: string utilities',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+// gs.hasRole: the messages on the classic forms.
+CrossScopePrivilege({
+    $id: Now.ID['csp_glide_user_roles'],
+    targetName: 'Glide API: user roles and groups',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
+
+// The Create page shows the record's account or company and its contact by name (TSANetCreateCase.host).
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_customer_account_read'],
+    targetName: 'customer_account',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_customer_contact_read'],
+    targetName: 'customer_contact',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['csp_table_core_company_read'],
+    targetName: 'core_company',
+    targetScope: 'global',
+    targetType: 'sys_db_object',
+    operation: 'read',
+    status: 'allowed',
+})
+
+// Reading the linked case's number, summary and owner through the Case field (TSANetCaseUpdates, TSANetNotes.noteForm).
+CrossScopePrivilege({
+    $id: Now.ID['csp_scoped_glide_element'],
+    targetName: 'ScopedGlideElement',
+    targetScope: 'global',
+    targetType: 'scriptable',
+    operation: 'execute',
+    status: 'allowed',
+})
