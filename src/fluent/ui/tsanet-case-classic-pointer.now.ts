@@ -28,8 +28,8 @@ BusinessRule({
 })(current, previous);`,
 })
 
-// The same pointer on a classic case or incident form that has TSANet Cases: the classic forms have no
-// TSANet list, so the message says how many there are and opens the record in its workspace. Only for
+// The same pointer on a classic case or incident form that has TSANet Cases: the message says how many
+// there are, names their list on the form (#86) and opens the record in its workspace. Only for
 // TSANet users: others can't open TSANet Cases, so they get no count and no query runs for them. The rule
 // also runs for workspace loads, where nothing reads the count.
 const COUNT = `(function executeRule(current, previous) {
@@ -55,8 +55,10 @@ const HOST_MESSAGE = `function onLoad() {
     var incident = !!g_scratchpad.x_2256809_tsanet_incident;
     var kind = incident ? 'incident' : 'case';
     var url = '/now/' + (incident ? 'sow' : 'cwf/agent') + '/record/' + table + '/' + g_form.getUniqueValue();
+    // The list's name: the incident's relationship is "TSANet Request", the case's list keeps the table's name.
+    var list = incident ? 'TSANet Request' : 'TSANet Cases';
     g_form.addInfoMessage('This ' + kind + ' has ' + count + (count == 1 ? ' TSANet request' : ' TSANet requests') +
-        '. They and their actions are in the workspace. <a href="' + url + '">Open this ' + kind + ' in the ' +
+        ', listed under ' + list + ' below. <a href="' + url + '">Open this ' + kind + ' in the ' +
         (incident ? 'Service Operations Workspace' : 'CSM workspace') + '</a>');
 }`
 
