@@ -49,7 +49,7 @@ CrossScopePrivilege({
     status: 'allowed',
 })
 
-// The group told about new inbound requests (#81), found by its name, and its members (TSANetSync._notifyInbound).
+// The group told about new inbound requests and partner notes (#81), found by its name, and its members (TSANetNotify).
 CrossScopePrivilege({
     $id: Now.ID['csp_table_user_group_read'],
     targetName: 'sys_user_group',

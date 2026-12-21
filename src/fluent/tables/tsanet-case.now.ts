@@ -111,7 +111,7 @@ export const x_2256809_connect_case = Table({
         // When the last update failed; cleared when one succeeds. Shown in the banner (business rules).
         update_failed_at: DateTimeColumn({ label: 'Update failed at', readOnly: true }),
         // Where a notification opens the request, relative to the instance's address. Filled in just before
-        // notifying (TSANetSync._openPath), because a bell message can only read fields. Not on any form.
+        // notifying (TSANetNotify.openPath), because a bell message can only read fields. Not on any form.
         open_path: StringColumn({ label: 'Notification link', maxLength: 255, readOnly: true }),
     },
 })

@@ -255,6 +255,14 @@ declare global {
                         table: 'sys_notification_next_experience_content'
                         id: 'b9aed55b1d2449398d1ff6e832cc2ca1'
                     }
+                    bell_note_inbound: {
+                        table: 'sys_notification'
+                        id: '103e7b0a49d14c2e9ead5215d1b64e6a'
+                    }
+                    bell_note_inbound_content: {
+                        table: 'sys_notification_next_experience_content'
+                        id: '34dc6a0d5f2d4848918dcb04f11f4eeb'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '4487cc33ad644a75860d83db24a15e35'
@@ -274,6 +282,10 @@ declare global {
                     br_incident_tsanet_count: {
                         table: 'sys_script'
                         id: 'f4084a8fa49047118a9f62c90d0a16f7'
+                    }
+                    br_note_partner_notify: {
+                        table: 'sys_script'
+                        id: '3c5ae5645e78415ba6b54c611cd1db8b'
                     }
                     br_tsanet_case_update_failed_banner: {
                         table: 'sys_script'
@@ -556,6 +568,10 @@ declare global {
                         table: 'sysevent_email_action'
                         id: 'da6896beeb944f6a986d2f1dc67c9340'
                     }
+                    email_note_inbound: {
+                        table: 'sysevent_email_action'
+                        id: '7db6ca29404e4268b1b5745b40dd0eb3'
+                    }
                     event_case_inbound: {
                         table: 'sysevent_register'
                         id: '503435f2955d43f58034657dc9407163'
@@ -563,6 +579,10 @@ declare global {
                     event_case_update: {
                         table: 'sysevent_register'
                         id: '1fdb7875c9a44f3f910b3ad09f8f0574'
+                    }
+                    event_note_inbound: {
+                        table: 'sysevent_register'
+                        id: 'fbd05d9ecee841919841869a7420785e'
                     }
                     event_note_send: {
                         table: 'sysevent_register'
@@ -745,6 +765,10 @@ declare global {
                     mail_script_case_link: {
                         table: 'sys_script_email'
                         id: '4b1b84f6e6be4f80b2b2a7211c417d7a'
+                    }
+                    mail_script_note_link: {
+                        table: 'sys_script_email'
+                        id: '3e9ef1d52bb6468c85eea6686e88b35c'
                     }
                     module_cases_all: {
                         table: 'sys_app_module'
@@ -1047,6 +1071,10 @@ declare global {
                     tsanet_notes: {
                         table: 'sys_script_include'
                         id: '6c00477a117146788911854deac420ad'
+                    }
+                    tsanet_notify: {
+                        table: 'sys_script_include'
+                        id: 'daed5aac291e4d51a08fd1270aa258df'
                     }
                     tsanet_sync: {
                         table: 'sys_script_include'
