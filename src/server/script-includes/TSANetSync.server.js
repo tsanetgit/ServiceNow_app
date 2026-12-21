@@ -100,50 +100,19 @@ TSANetSync.prototype = {
      */
     _notifyInbound: function(caseSysId) {
         try {
-            var name = String(this._prop('notify.inbound_group', '')).trim();
             var gr = new GlideRecord('x_2256809_connect_case');
-            if (!name || !gr.get(caseSysId) || gr.getValue('direction') != 'INBOUND' || gr.getValue('status') != 'OPEN')
+            if (!gr.get(caseSysId) || gr.getValue('direction') != 'INBOUND' || gr.getValue('status') != 'OPEN')
                 return;
-            var group = new GlideRecord('sys_user_group');
-            group.addActiveQuery();
-            group.addQuery('name', name);
-            group.setLimit(1);
-            group.query();
-            if (!group.next()) {
-                gs.error('[TSANet] Nobody was notified about ' + gr.getValue('number') + ': no active group is named "' + name + '" (x_2256809_connect.notify.inbound_group)');
+            var notify = new TSANetNotify();
+            var group = notify.group(gr.getValue('number'));
+            if (!group)
                 return;
-            }
-            gr.setValue('open_path', this._openPath(caseSysId));
+            gr.setValue('open_path', notify.openPath(caseSysId));
             gr.update();
-            // The email takes the group (parm1). A bell message reaches only users, so it takes the members
-            // (parm2), at most 100 an event, which fits the parameter's 4000 characters; more events carry the
-            // rest, without the group, so the email still goes out once.
-            var members = this._members(group.getUniqueValue());
-            for (var i = 0; i == 0 || i < members.length; i += 100)
-                gs.eventQueue(this.INBOUND_EVENT, gr, i == 0 ? group.getUniqueValue() : '', members.slice(i, i + 100).join(','));
+            notify.queue(this.INBOUND_EVENT, gr, { recipient: group.getUniqueValue(), users: notify.members(group.getUniqueValue()) });
         } catch (e) {
             gs.error('[TSANet] Could not notify about a new request: ' + e.message);
         }
-    },
-
-    /** Where notifications open the request, from notify.open_in: a workspace route, or the classic form. */
-    _openPath: function(caseSysId) {
-        var route = this._prop('notify.open_in', 'cwf/agent');
-        if (route == 'classic')
-            return 'x_2256809_connect_case.do?sys_id=' + caseSysId;
-        return 'now/' + (route == 'sow' ? 'sow' : 'cwf/agent') + '/record/x_2256809_connect_case/' + caseSysId;
-    },
-
-    /** The sys_ids of the group's active members. */
-    _members: function(groupSysId) {
-        var ids = [];
-        var member = new GlideRecord('sys_user_grmember');
-        member.addQuery('group', groupSysId);
-        member.addQuery('user.active', true);
-        member.query();
-        while (member.next())
-            ids.push(member.getValue('user'));
-        return ids;
     },
 
     /** updatedAfter for this run, as the API wants it: YYYY-MM-DDTHH:MM:SSZ in UTC. */
