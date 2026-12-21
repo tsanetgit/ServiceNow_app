@@ -15,12 +15,15 @@ TSANetNotify.prototype = {
 
     /**
      * Tells the owner of the linked case or incident about a note the partner added, unless TSANet wrote it
-     * before today (an old note brought in by a sync) or with the request itself. Never throws: the note is
-     * stored, and a notification must not make that fail.
+     * before today (an old note brought in by a sync) or with the request itself, or before the first sync has
+     * finished (the first sync notifies nobody). Never throws: the note is stored, and a notification must not
+     * make that fail.
      */
     partnerNote: function(note) {
         try {
             if (note.getValue('direction') != 'INBOUND' || !this._today(note.getValue('tsanet_created')))
+                return;
+            if (!gs.getProperty(this.SCOPE + '.sync.last_success', ''))
                 return;
             var tsanetCase = new GlideRecord('x_2256809_connect_case');
             if (!tsanetCase.get(note.getValue('tsanet_case')) || this._creationNote(note, tsanetCase))
