@@ -247,6 +247,14 @@ declare global {
                         table: 'sys_ui_action'
                         id: '56b07153250244c8ad6f2a15b72e2071'
                     }
+                    bell_case_closed: {
+                        table: 'sys_notification'
+                        id: '4882b990ad6e4787a486d1c5c5303f8d'
+                    }
+                    bell_case_closed_content: {
+                        table: 'sys_notification_next_experience_content'
+                        id: 'd4720964384d4d2fa8a3083aaba6bf9e'
+                    }
                     bell_case_inbound: {
                         table: 'sys_notification'
                         id: '880fd1e3db0e4d3bb88d66ebb1bb5c0b'
@@ -263,6 +271,14 @@ declare global {
                         table: 'sys_notification_next_experience_content'
                         id: '34dc6a0d5f2d4848918dcb04f11f4eeb'
                     }
+                    bell_response_inbound: {
+                        table: 'sys_notification'
+                        id: 'e6d09df999de41db9d11d1c9ec1a2a6e'
+                    }
+                    bell_response_inbound_content: {
+                        table: 'sys_notification_next_experience_content'
+                        id: '96db12807a034978b0ce2fe9b6eec935'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '4487cc33ad644a75860d83db24a15e35'
@@ -270,6 +286,10 @@ declare global {
                     br_case_owner_changed: {
                         table: 'sys_script'
                         id: 'd1377f00d5be4b169d2180b03ff0689a'
+                    }
+                    br_case_partner_closed_notify: {
+                        table: 'sys_script'
+                        id: '5db9ace71c084cf18409210decf86bbc'
                     }
                     br_case_tsanet_count: {
                         table: 'sys_script'
@@ -286,6 +306,10 @@ declare global {
                     br_note_partner_notify: {
                         table: 'sys_script'
                         id: '3c5ae5645e78415ba6b54c611cd1db8b'
+                    }
+                    br_response_partner_notify: {
+                        table: 'sys_script'
+                        id: '044eb22439a44b97aaf6f18040d04d07'
                     }
                     br_tsanet_case_update_failed_banner: {
                         table: 'sys_script'
@@ -564,6 +588,10 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: 'e043a81aa46844faaee7d79b1f6040c4'
                     }
+                    email_case_closed: {
+                        table: 'sysevent_email_action'
+                        id: 'fd6436e1d317498d9d8a68f05961514a'
+                    }
                     email_case_inbound: {
                         table: 'sysevent_email_action'
                         id: 'da6896beeb944f6a986d2f1dc67c9340'
@@ -571,6 +599,14 @@ declare global {
                     email_note_inbound: {
                         table: 'sysevent_email_action'
                         id: '7db6ca29404e4268b1b5745b40dd0eb3'
+                    }
+                    email_response_inbound: {
+                        table: 'sysevent_email_action'
+                        id: 'ccc907ee95524bda9732880bafc5a1aa'
+                    }
+                    event_case_closed: {
+                        table: 'sysevent_register'
+                        id: '164fa896df0a492abb6d7597ee89e702'
                     }
                     event_case_inbound: {
                         table: 'sysevent_register'
@@ -587,6 +623,10 @@ declare global {
                     event_note_send: {
                         table: 'sysevent_register'
                         id: '46a6c6157e4644abad86776f766b1204'
+                    }
+                    event_response_inbound: {
+                        table: 'sysevent_register'
+                        id: '418b20fb421f4ede8346b64e87ebd063'
                     }
                     event_webhook_received: {
                         table: 'sysevent_register'
