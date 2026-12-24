@@ -46,11 +46,13 @@ TSANetNotify.prototype = {
 
     /**
      * Tells the owner that a request the partner sent was closed. Only the submitting side can close, so it was
-     * the partner, or TSANet after 30 days without activity.
+     * the partner, or TSANet after 30 days without activity. A close picked up after today notifies nobody.
      */
     partnerClosed: function(tsanetCase) {
+        var self = this;
         this._tell(this.CLOSED_EVENT, tsanetCase, tsanetCase.getUniqueValue(), 'a closed request', function() {
-            return tsanetCase.getValue('direction') == 'INBOUND' && tsanetCase.getValue('status') == 'CLOSED';
+            return tsanetCase.getValue('direction') == 'INBOUND' && tsanetCase.getValue('status') == 'CLOSED' &&
+                self._today(tsanetCase.getValue('tsanet_updated'));
         });
     },
 
