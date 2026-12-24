@@ -92,6 +92,18 @@ TSANetHostRecords.prototype = {
         return parts.length ? parts.join('^OR') : 'sys_id=-1';
     },
 
+    // TSANet's request priority as the new case's priority (2 - High, 3 - Moderate, 4 - Low).
+    CASE_PRIORITY: { HIGH: '2', MEDIUM: '3', LOW: '4' },
+
+    /** Fills a new case from its TSANet Case: summary, description and priority. Accept's "New case" and the sync use it. */
+    fillCase: function(gr, tsanetCase) {
+        gr.setValue('short_description', String(tsanetCase.getValue('summary') || 'TSANet request').substring(0, 160));
+        gr.setValue('description', tsanetCase.getValue('description') || '');
+        var priority = this.CASE_PRIORITY[tsanetCase.getValue('priority')];
+        if (priority)
+            gr.setValue('priority', priority);
+    },
+
     /** What the agent calls the allowed records: "case", "incident" or "case or incident". */
     label: function() {
         return this.list.map(function(table) {
