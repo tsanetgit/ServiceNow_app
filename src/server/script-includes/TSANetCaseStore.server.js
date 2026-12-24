@@ -122,6 +122,12 @@ TSANetCaseStore.prototype = {
             }
             count(state);
         };
+        // Answers before notes: TSANet writes a note with each partner answer, and TSANetNotify skips that note
+        // only when it can see the answer.
+        (dto.caseResponses || []).forEach(function(response) {
+            if (response && response.id != null)
+                store.call(this, this.RESPONSE_TABLE, 'response_id', String(response.id), function(gr) { this._mapResponse(gr, caseSysId, response); });
+        }, this);
         (dto.caseNotes || []).forEach(function(note) {
             if (!note || !note.token)
                 return;
@@ -136,10 +142,6 @@ TSANetCaseStore.prototype = {
                 else
                     store.call(this, this.NOTE_TABLE, 'token', note.token, function(gr) { this._mapNote(gr, caseSysId, note); });
             }
-        }, this);
-        (dto.caseResponses || []).forEach(function(response) {
-            if (response && response.id != null)
-                store.call(this, this.RESPONSE_TABLE, 'response_id', String(response.id), function(gr) { this._mapResponse(gr, caseSysId, response); });
         }, this);
         return outcome;
     },
