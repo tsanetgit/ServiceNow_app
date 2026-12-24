@@ -13,9 +13,6 @@ TSANetInbound.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
     // The statuses TSANet lets the receiving company accept or reject in.
     ANSWERABLE: ['OPEN', 'INFORMATION'],
 
-    // TSANet's request priority as the new case's priority (2 - High, 3 - Moderate, 4 - Low).
-    CASE_PRIORITY: { HIGH: '2', MEDIUM: '3', LOW: '4' },
-
     /**
      * GlideAjax: what the Accept dialog needs. Parameter sysparm_case_id. Returns { linked, table, label,
      * suggested }, suggested being { sysId, number } of the case the partner named, or null.
@@ -159,11 +156,7 @@ TSANetInbound.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
         gr.initialize();
         if (!gr.canCreate())
             throw this._inputError('You can\'t create cases. Pick an existing case instead.');
-        gr.setValue('short_description', String(tsanetCase.getValue('summary') || 'TSANet request').substring(0, 160));
-        gr.setValue('description', tsanetCase.getValue('description') || '');
-        var priority = this.CASE_PRIORITY[tsanetCase.getValue('priority')];
-        if (priority)
-            gr.setValue('priority', priority);
+        hosts.fillCase(gr, tsanetCase);
         var sysId = gr.insert();
         if (!sysId)
             throw this._inputError('The case could not be created. Pick an existing case instead.');

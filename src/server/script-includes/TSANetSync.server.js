@@ -7,6 +7,7 @@
  * TSANetCaseStore. A TSANet Case with no case yet is linked to the case in the host table whose
  * number matches our case number on the request. The sync never changes the case itself.
  * TSANetWebhook stores the request each webhook delivery names through storeOne, the same way.
+ * With x_2256809_connect.inbound.create_host on, a new inbound request that links to no case gets a new one.
  */
 var TSANetSync = Class.create();
 TSANetSync.prototype = {
@@ -86,8 +87,11 @@ TSANetSync.prototype = {
         if (!stored)
             throw new Error('The request could not be stored');
         // Before the throw below: on the next run the request is no longer new.
-        if (stored.inserted && !quiet)
+        // Like notifying, creating a case skips the first sync, which brings in requests from before the app was set up.
+        if (stored.inserted && !quiet) {
+            this._createHost(stored.sysId, hosts);
             this._notifyInbound(stored.sysId);
+        }
         // A failure, so the poll's window doesn't move and its next run stores the rest.
         if (stored.childFailed)
             throw new Error('Not all of the request\'s notes and responses could be stored');
@@ -112,6 +116,36 @@ TSANetSync.prototype = {
             notify.queue(this.INBOUND_EVENT, gr, { recipient: group.getUniqueValue(), users: notify.members(group.getUniqueValue()) });
         } catch (e) {
             gs.error('[TSANet] Could not notify about a new request: ' + e.message);
+        }
+    },
+
+    /**
+     * Creates a case for a new inbound request and links it, when inbound.create_host is on, the request is
+     * open with no case yet, and cases are allowed. Runs as the system: no agent is present. Never throws:
+     * the request is stored, and an agent can still pick or create a case at Accept.
+     */
+    _createHost: function(caseSysId, hosts) {
+        var tsanetCase = new GlideRecord('x_2256809_connect_case');
+        try {
+            if (this._prop('inbound.create_host', 'false') != 'true' || !tsanetCase.get(caseSysId) ||
+                tsanetCase.getValue('direction') != 'INBOUND' || tsanetCase.getValue('status') != 'OPEN' ||
+                tsanetCase.getValue('host_record'))
+                return;
+            if (!hosts.allows(hosts.CASE_TABLE))
+                throw new Error('cases are not allowed in the host tables setting');
+            var gr = new GlideRecord(hosts.CASE_TABLE);
+            gr.initialize();
+            hosts.fillCase(gr, tsanetCase);
+            var sysId = gr.insert();
+            if (!sysId)
+                throw new Error('the insert was refused');
+            // If an agent linked a case first, that one stays; this one is left unlinked.
+            var linked = this.store.linkHost(caseSysId, sysId);
+            if (linked != sysId)
+                gs.warn('[TSANet] Case ' + gr.getValue('number') + ' was created for ' + tsanetCase.getValue('number') +
+                    (linked ? ', but another case was linked first' : ', but it could not be linked'));
+        } catch (e) {
+            gs.error('[TSANet] Could not create a case for ' + tsanetCase.getValue('number') + ': ' + e.message);
         }
     },
 
