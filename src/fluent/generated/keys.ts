@@ -879,9 +879,21 @@ declare global {
                         table: 'sys_properties'
                         id: 'b4a236a87e5044b5a565f7935bcc00d0'
                     }
+                    prop_inbound_auto_accept: {
+                        table: 'sys_properties'
+                        id: '7af936a1197f443b9ab70017babcbbd0'
+                    }
                     prop_inbound_create_host: {
                         table: 'sys_properties'
                         id: 'f180b9ab60d347139fb0096bcd15345c'
+                    }
+                    prop_inbound_default_engineer: {
+                        table: 'sys_properties'
+                        id: '39f98970100246bbb30b1296328a38b0'
+                    }
+                    prop_inbound_next_steps: {
+                        table: 'sys_properties'
+                        id: '79ed7d147c45419bbb9f465f90ac57b9'
                     }
                     prop_notes_to_work_notes: {
                         table: 'sys_properties'
@@ -988,9 +1000,21 @@ declare global {
                         table: 'sys_properties_category_m2m'
                         id: '84a7f48d6ec5432eaea392185175dddf'
                     }
+                    setup_inbound_auto_accept: {
+                        table: 'sys_properties_category_m2m'
+                        id: 'd164d4fa39794149885258980cb6ee8f'
+                    }
                     setup_inbound_create_host: {
                         table: 'sys_properties_category_m2m'
                         id: 'ff1669ef0e024e4281a038f56d160580'
+                    }
+                    setup_inbound_default_engineer: {
+                        table: 'sys_properties_category_m2m'
+                        id: '22d95e9236c0498bb2bd1906983fd7aa'
+                    }
+                    setup_inbound_next_steps: {
+                        table: 'sys_properties_category_m2m'
+                        id: '474550cc31bd46f09f27ab6d4d63a731'
                     }
                     setup_notes_to_work_notes: {
                         table: 'sys_properties_category_m2m'
