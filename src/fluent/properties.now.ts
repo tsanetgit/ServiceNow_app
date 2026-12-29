@@ -40,6 +40,36 @@ const inboundCreateHost = Property({
     roles: { read: [userRole], write: [adminRole] },
 })
 
+const autoAccept = Property({
+    $id: Now.ID['prop_inbound_auto_accept'],
+    name: 'x_2256809_connect.inbound.auto_accept',
+    type: 'boolean',
+    // Off by default, and apart from inbound.create_host: accepting automatically is each member's choice.
+    value: 'false',
+    description:
+        "Accept inbound requests automatically. Accept each new inbound request once it is linked to a case, naming the case's owner, else the default engineer",
+    roles: { read: [userRole], write: [adminRole] },
+})
+
+const defaultEngineer = Property({
+    $id: Now.ID['prop_inbound_default_engineer'],
+    name: 'x_2256809_connect.inbound.default_engineer',
+    type: 'string',
+    value: '',
+    description:
+        'Default engineer for automatic accept. User ID of the engineer TSANet gets when the linked case has no owner; their email must be in your company domain',
+    roles: { read: [userRole], write: [adminRole] },
+})
+
+const nextSteps = Property({
+    $id: Now.ID['prop_inbound_next_steps'],
+    name: 'x_2256809_connect.inbound.next_steps',
+    type: 'string',
+    value: 'Accepted automatically. The engineer named will contact you.',
+    description: 'Next steps for automatic accept. The next steps the partner sees with an automatic accept',
+    roles: { read: [userRole], write: [adminRole] },
+})
+
 const notesToWorkNotes = Property({
     $id: Now.ID['prop_notes_to_work_notes'],
     name: 'x_2256809_connect.notes.to_work_notes',
@@ -139,6 +169,21 @@ Record({
     $id: Now.ID['setup_inbound_create_host'],
     table: 'sys_properties_category_m2m',
     data: { category: setupCategory, property: inboundCreateHost, order: 50 },
+})
+Record({
+    $id: Now.ID['setup_inbound_auto_accept'],
+    table: 'sys_properties_category_m2m',
+    data: { category: setupCategory, property: autoAccept, order: 52 },
+})
+Record({
+    $id: Now.ID['setup_inbound_default_engineer'],
+    table: 'sys_properties_category_m2m',
+    data: { category: setupCategory, property: defaultEngineer, order: 54 },
+})
+Record({
+    $id: Now.ID['setup_inbound_next_steps'],
+    table: 'sys_properties_category_m2m',
+    data: { category: setupCategory, property: nextSteps, order: 56 },
 })
 Record({
     $id: Now.ID['setup_notes_to_work_notes'],
