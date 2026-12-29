@@ -109,8 +109,8 @@ Acl({
     roles: [userRole],
 })
 
-// The classic Accept dialog: existing or new case, the case picker (filled in with the case the
-// partner named, #62), and Next steps. A request that is already linked only asks for Next steps.
+// The classic Accept dialog: the case picker (filled in with the case the partner named, #62; empty
+// means a new case, as in the workspace dialog, #94), and Next steps. A request that is already linked only asks for Next steps.
 // What to show comes from TSANetInbound.ajaxAcceptForm, the same call as the workspace dialog's. The
 // dialog opens on top of the TSANet Case form, so it reads the record's sys_id from that form.
 UiPage({
@@ -121,12 +121,7 @@ UiPage({
 <j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
     <g:evaluate var="jvar_qualifier" expression="new TSANetHostRecords().qualifier()" />
     <div id="x2256809_host_part" style="display:none">
-        <label for="x2256809_host_choice">Case for this request</label>
-        <select id="x2256809_host_choice" class="form-control">
-            <option value="existing">An existing case (pick it below)</option>
-            <option value="new">A new case, created from this request</option>
-        </select>
-        <label id="x2256809_host_label" style="margin-top:8px">Existing case</label>
+        <label id="x2256809_host_label">Existing case (leave empty for a new case)</label>
         <g:ui_reference name="x2256809_host_record" id="x2256809_host_record" table="task" query="\${jvar_qualifier}" />
     </div>
     <label for="x2256809_next_steps" style="margin-top:8px"><span class="text-danger" aria-hidden="true">* </span>Next steps</label>
@@ -164,7 +159,7 @@ function x2256809AcceptParse(answer, noAnswer) {
         x2256809Linked = !!form.linked;
         if (!x2256809Linked) {
             gel('x2256809_host_part').style.display = '';
-            gel('x2256809_host_label').innerText = 'Existing ' + form.label;
+            gel('x2256809_host_label').innerText = 'Existing ' + form.label + ' (leave empty for a new case)';
             if (form.suggested) {
                 gel('x2256809_host_record').value = form.suggested.sysId;
                 gel('sys_display.x2256809_host_record').value = form.suggested.number;
@@ -177,12 +172,8 @@ function x2256809AcceptParse(answer, noAnswer) {
 function x2256809AcceptOk() {
     var error = gel('x2256809_accept_error');
     var nextSteps = (gel('x2256809_next_steps').value || '').trim();
-    var choice = x2256809Linked ? '' : gel('x2256809_host_choice').value;
-    var host = x2256809Linked || choice != 'existing' ? '' : gel('x2256809_host_record').value;
-    if (choice == 'existing' && !host) {
-        error.innerText = 'Pick the case to link before accepting.';
-        return;
-    }
+    var host = x2256809Linked ? '' : gel('x2256809_host_record').value;
+    var choice = x2256809Linked ? '' : host ? 'existing' : 'new';
     if (!nextSteps) {
         error.innerText = 'Fill in: Next steps';
         return;
