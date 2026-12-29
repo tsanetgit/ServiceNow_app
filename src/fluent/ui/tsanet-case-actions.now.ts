@@ -83,20 +83,20 @@ const acceptAction = UiAction({
         }
         var fields = [];
         if (!form.linked) {
-            fields.push({ type: 'choice', name: 'host_choice', label: 'Case for this request', value: 'existing', mandatory: true, choices: [
-                { displayValue: 'An existing case (pick it below)', value: 'existing' },
-                { displayValue: 'A new case, created from this request', value: 'new' }] });
+            // An empty picker means a new case, created from this request: the dialog can't hide a field when
+            // another changes, so there is no separate existing-or-new choice (#94).
             // A real field of the TSANet Case (host_record), so the workspace can look up the cases.
-            fields.push({ type: 'reference', name: 'host_record', label: 'Existing ' + form.label, reference: form.table,
+            fields.push({ type: 'reference', name: 'host_record', label: 'Existing ' + form.label + ' (leave empty for a new case)', reference: form.table,
                 referringTable: 'x_2256809_connect_case', referringRecordId: g_form.getUniqueValue(),
                 // The case the partner named in TSANet's form, when there is one; the agent can change it.
                 value: form.suggested ? form.suggested.sysId : '', displayValue: form.suggested ? form.suggested.number : '' });
         }
         fields.push({ type: 'textarea', name: 'next_steps', label: 'Next steps', mandatory: true });
         g_modal.showFields({ title: 'Accept TSANet Case', fields: fields, size: 'md' }).then(function(result) {
+            var host = value(result, 'host_record');
             send('ajaxAccept', {
-                sysparm_host_choice: value(result, 'host_choice'),
-                sysparm_host_id: value(result, 'host_record'),
+                sysparm_host_choice: form.linked ? '' : host ? 'existing' : 'new',
+                sysparm_host_id: host,
                 sysparm_next_steps: value(result, 'next_steps')
             }, 'Accepted. TSANet has your answer.');
         });
