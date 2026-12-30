@@ -5,6 +5,8 @@ import { adminRole, userRole } from './roles.now'
 // installs leave the admin's value alone (checked with developer-instance installs). Whether a member's
 // upgrade does the same is still to be checked (tsanetgit/ServiceNow_app#97). A later change to a
 // setting's description or choices doesn't reach instances that already have it.
+// PROVISIONAL(tsanetgit/ServiceNow_app#97): install-once is checked only with developer-instance installs;
+// a member's upgrade test decides whether it stays or changes.
 
 const credentialAlias = Property({
     $id: Now.ID['prop_api_credential_alias'],
