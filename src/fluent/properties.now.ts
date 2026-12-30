@@ -1,8 +1,16 @@
 import { Property, Record } from '@servicenow/sdk/core'
 import { adminRole, userRole } from './roles.now'
 
+// Every setting installs once (#97): the install that first brings it in sets the value below, and later
+// installs leave the admin's value alone (checked with developer-instance installs). Whether a member's
+// upgrade does the same is still to be checked (tsanetgit/ServiceNow_app#97). A later change to a
+// setting's description or choices doesn't reach instances that already have it.
+// PROVISIONAL(tsanetgit/ServiceNow_app#97): install-once is checked only with developer-instance installs;
+// a member's upgrade test decides whether it stays or changes.
+
 const credentialAlias = Property({
     $id: Now.ID['prop_api_credential_alias'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.api.credential_alias',
     type: 'string',
     // sys_id of the "TSANet Connect API" alias (key tsanet_api_alias in generated/keys.ts).
@@ -14,6 +22,7 @@ const credentialAlias = Property({
 
 const timeoutMs = Property({
     $id: Now.ID['prop_api_timeout_ms'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.api.timeout_ms',
     type: 'integer',
     value: '60000',
@@ -23,6 +32,7 @@ const timeoutMs = Property({
 
 const hostTable = Property({
     $id: Now.ID['prop_host_table'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.host.table',
     type: 'string',
     value: 'sn_customerservice_case',
@@ -32,6 +42,7 @@ const hostTable = Property({
 
 const inboundCreateHost = Property({
     $id: Now.ID['prop_inbound_create_host'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.inbound.create_host',
     type: 'boolean',
     // Off by default: creating a case for an inbound request is each member's choice.
@@ -42,6 +53,7 @@ const inboundCreateHost = Property({
 
 const autoAccept = Property({
     $id: Now.ID['prop_inbound_auto_accept'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.inbound.auto_accept',
     type: 'boolean',
     // Off by default, and apart from inbound.create_host: accepting automatically is each member's choice.
@@ -53,6 +65,7 @@ const autoAccept = Property({
 
 const defaultEngineer = Property({
     $id: Now.ID['prop_inbound_default_engineer'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.inbound.default_engineer',
     type: 'string',
     value: '',
@@ -63,6 +76,7 @@ const defaultEngineer = Property({
 
 const nextSteps = Property({
     $id: Now.ID['prop_inbound_next_steps'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.inbound.next_steps',
     type: 'string',
     value: 'Accepted automatically. The engineer named will contact you.',
@@ -72,6 +86,7 @@ const nextSteps = Property({
 
 const notesToWorkNotes = Property({
     $id: Now.ID['prop_notes_to_work_notes'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.notes.to_work_notes',
     type: 'boolean',
     value: 'true',
@@ -82,6 +97,7 @@ const notesToWorkNotes = Property({
 
 const notifyInboundGroup = Property({
     $id: Now.ID['prop_notify_inbound_group'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.notify.inbound_group',
     type: 'string',
     value: '',
@@ -92,6 +108,7 @@ const notifyInboundGroup = Property({
 
 const notifyOpenIn = Property({
     $id: Now.ID['prop_notify_open_in'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.notify.open_in',
     type: 'choicelist',
     // The values are the workspace routes under /now/, as in tsanet-case-classic-pointer.now.ts.
@@ -103,6 +120,7 @@ const notifyOpenIn = Property({
 
 const lookbackDays = Property({
     $id: Now.ID['prop_sync_lookback_days'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.sync.lookback_days',
     type: 'integer',
     value: '30',
@@ -112,6 +130,7 @@ const lookbackDays = Property({
 
 const overlapMinutes = Property({
     $id: Now.ID['prop_sync_overlap_minutes'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.sync.overlap_minutes',
     type: 'integer',
     value: '10',
@@ -123,6 +142,7 @@ const overlapMinutes = Property({
 // Clearing it makes the next run read back sync.lookback_days again.
 Property({
     $id: Now.ID['prop_sync_last_success'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.sync.last_success',
     type: 'string',
     value: '',
@@ -132,6 +152,7 @@ Property({
 
 const debug = Property({
     $id: Now.ID['prop_debug'],
+    $meta: { installMethod: 'once' },
     name: 'x_2256809_connect.debug',
     type: 'boolean',
     value: 'false',
