@@ -122,7 +122,7 @@ UiPage({
     <g:evaluate var="jvar_qualifier" expression="new TSANetHostRecords().qualifier()" />
     <div id="x2256809_host_part" style="display:none">
         <label id="x2256809_host_label">Existing case (leave empty for a new case)</label>
-        <g:ui_reference name="x2256809_host_record" id="x2256809_host_record" table="task" query="\${jvar_qualifier}" />
+        <g:ui_reference name="x2256809_host_record" id="x2256809_host_record" table="task" query="\${HTML:jvar_qualifier}" />
     </div>
     <label for="x2256809_next_steps" style="margin-top:8px"><span class="text-danger" aria-hidden="true">* </span>Next steps</label>
     <textarea id="x2256809_next_steps" class="form-control" rows="4" aria-required="true"></textarea>
