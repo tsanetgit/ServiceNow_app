@@ -1,6 +1,6 @@
 import { Acl, UiAction, UiPage } from '@servicenow/sdk/core'
 import { userRole } from '../roles.now'
-import { ANSWERABLE } from './tsanet-case-actions.now'
+import { ANSWERABLE, REFRESHABLE, REFRESH_SCRIPT } from './tsanet-case-actions.now'
 
 // Accept and Reject on an inbound TSANet Case in the classic UI (#65): items in the classic form's
 // right-click menu, with classic dialogs in front of the same TSANetInbound methods the workspace
@@ -46,6 +46,23 @@ UiAction({
     dialog.setTitle('Reject TSANet Case');
     dialog.render();
 }`,
+})
+
+// Refresh from TSANet (#101) in the classic right-click menu: the workspace action's role, condition and
+// server script, with no dialog.
+UiAction({
+    $id: Now.ID['action_classic_refresh'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_classic_refresh',
+    name: 'Refresh from TSANet',
+    hint: 'Fetch this request from TSANet now, instead of waiting for the next sync',
+    roles: [userRole],
+    condition: REFRESHABLE,
+    showInsert: false,
+    showUpdate: true,
+    order: 170,
+    form: { showContextMenu: true },
+    script: REFRESH_SCRIPT,
 })
 
 // The classic Reject dialog (#77): a UI page like the Accept dialog's, because the instance sanitizes HTML

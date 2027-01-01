@@ -1,8 +1,8 @@
 import { BusinessRule, ClientScript } from '@servicenow/sdk/core'
-import { ANSWERABLE, SENDABLE } from './tsanet-case-actions.now'
+import { ANSWERABLE, REFRESHABLE, SENDABLE } from './tsanet-case-actions.now'
 
-// The TSANet Case's actions (notes and the rest) are workspace buttons; Accept and Reject (#65) and Send
-// file to partner (#73) are also in the classic right-click menu. On the classic form, a message points to the same record in the
+// The TSANet Case's actions (notes and the rest) are workspace buttons; Accept and Reject (#65), Send
+// file to partner (#73) and Refresh from TSANet (#101) are also in the classic right-click menu. On the classic form, a message points to the same record in the
 // workspace: the Service Operations Workspace when the request belongs to an incident, the CSM
 // workspace otherwise (#63).
 
@@ -25,6 +25,8 @@ BusinessRule({
     g_scratchpad.x_2256809_tsanet_answerable = gs.hasRole('x_2256809_connect.user') && (${ANSWERABLE});
     // The same for the classic Send file to partner.
     g_scratchpad.x_2256809_tsanet_sendable = gs.hasRole('x_2256809_connect.user') && (${SENDABLE});
+    // The same for the classic Refresh from TSANet.
+    g_scratchpad.x_2256809_tsanet_refreshable = gs.hasRole('x_2256809_connect.user') && (${REFRESHABLE});
 })(current, previous);`,
 })
 
@@ -131,6 +133,8 @@ ClientScript({
         items.push('Accept', 'Reject');
     if (g_scratchpad.x_2256809_tsanet_sendable)
         items.push('Send file to partner');
+    if (g_scratchpad.x_2256809_tsanet_refreshable)
+        items.push('Refresh from TSANet');
     var menu = !items.length ? '' : (items.length == 1 ? items[0] + ' is' : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] + ' are') +
         ' in the right-click menu. ';
     g_form.addInfoMessage('Notes and the other TSANet actions are in the workspace. ' + menu +

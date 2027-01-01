@@ -99,6 +99,33 @@ TSANetSync.prototype = {
     },
 
     /**
+     * Refresh from TSANet (#101): fetches the TSANet Case's request now and stores it through storeOne, as a
+     * webhook delivery does, and writes one Refresh row. Returns storeOne's result; throws with the reason when
+     * the request can't be fetched (nothing is stored then) or stored.
+     */
+    refresh: function(tsanetCase) {
+        var started = new Date().getTime();
+        var token = tsanetCase.getValue('token');
+        var entry = { operation: 'Refresh', caseSysId: tsanetCase.getUniqueValue(), token: token };
+        try {
+            var request = this.client.getRequest(token);
+            if (!request || request.token != token)
+                throw new Error('TSANet did not return request ' + token);
+            var stored = this.storeOne(request);
+            entry.result = 'SUCCESS';
+            entry.message = stored.updated ? 'Updated the TSANet Case' : 'No change';
+            return stored;
+        } catch (e) {
+            entry.result = 'FAILED';
+            entry.message = e.message;
+            throw e;
+        } finally {
+            entry.durationMs = new Date().getTime() - started;
+            new TSANetLog().write(entry);
+        }
+    },
+
+    /**
      * Queues the event that tells the group in notify.inbound_group about a new request, if it is inbound
      * and still open. Never throws: the request is stored, and a notification must not make that fail.
      */
