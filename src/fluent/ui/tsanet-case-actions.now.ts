@@ -894,3 +894,62 @@ Record({
     table: 'sys_ux_m2m_action_layout_item',
     data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: sendFilesItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 155, active: true },
 })
+
+// Refresh from TSANet (#101): on any TSANet Case with a request, whatever its status. Fetches the request now
+// and stores it as a webhook delivery does (TSANetSync.refresh). A server-side action, so no dialog and no
+// GlideAjax; the classic right-click item (classic-answer-actions.now.ts) runs the same script.
+export const REFRESHABLE = '!current.token.nil()'
+export const REFRESH_SCRIPT = `try {
+    var stored = new TSANetSync().refresh(current);
+    gs.addInfoMessage(stored.updated ? 'Updated from TSANet.' : 'No change: this TSANet Case already matches TSANet.');
+} catch (e) {
+    gs.addErrorMessage('Could not refresh from TSANet: ' + String(e.message).replace(/^TSANet: /, ''));
+}
+action.setRedirectURL(current);`
+
+const refreshAction = UiAction({
+    $id: Now.ID['action_tsanet_refresh'],
+    table: 'x_2256809_connect_case',
+    actionName: 'x_2256809_connect_refresh',
+    name: 'Refresh from TSANet',
+    hint: 'Fetch this request from TSANet now, instead of waiting for the next sync',
+    roles: [userRole],
+    condition: REFRESHABLE,
+    showInsert: false,
+    showUpdate: true,
+    order: 170,
+    workspace: { isConfigurableWorkspace: true, showFormButtonV2: true },
+    script: REFRESH_SCRIPT,
+})
+
+const refreshItem = Record({
+    $id: Now.ID['form_action_item_tsanet_refresh'],
+    table: 'sys_ux_form_action_layout_item',
+    data: {
+        name: 'Refresh from TSANet',
+        label: 'Refresh from TSANet',
+        table: 'x_2256809_connect_case',
+        item_type: 'action',
+        action: Record({
+            $id: Now.ID['form_action_tsanet_refresh'],
+            table: 'sys_ux_form_action',
+            data: { name: 'Refresh from TSANet', table: 'x_2256809_connect_case', action_type: 'ui_action', ui_action: refreshAction, active: true },
+        }),
+        overflow: false,
+        color: 'secondary',
+        order: 170,
+        active: true,
+    },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_refresh'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: caseActionLayout, ux_form_action_layout_item: refreshItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 170, active: true },
+})
+
+Record({
+    $id: Now.ID['form_action_item_link_tsanet_refresh_sow'],
+    table: 'sys_ux_m2m_action_layout_item',
+    data: { ux_form_action_layout: sowCaseActionLayout, ux_form_action_layout_item: refreshItem, table: 'x_2256809_connect_case', display_type: BUTTON, variant: 'secondary', order: 170, active: true },
+})
